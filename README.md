@@ -29,3 +29,4 @@
    ```bash
    npx -p @babel/core -p @babel/cli -p @babel/preset-react babel app.jsx --presets @babel/preset-react -o app.js
    ```
+4. `index.html`의 `app.js?v=...` 값을 바꿔서 방문자 브라우저가 새 파일을 받도록 합니다.
