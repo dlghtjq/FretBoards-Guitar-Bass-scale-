@@ -86,6 +86,9 @@
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(120, 113, 105, 0.55);
     }
+    /* 지판 음 버튼: 보이는 크기는 그대로 두고 누를 수 있는 영역만 넓힘 */
+    .fb-hit::before { content: ''; position: absolute; inset: -6px; border-radius: 9999px; }
+    @media (pointer: coarse) { .fb-hit::before { inset: -9px; } }
   </style>
 </head>
 <body>

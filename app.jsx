@@ -19,7 +19,7 @@ const UI_THEMES = {
     borderStrong: '#C8C0B2',
     text: '#1E1B18',
     textSub: '#57514A',
-    textMuted: '#867E74',
+    textMuted: '#6E675F',
     accent: '#BA4B2B',
     accentSoft: 'rgba(186, 75, 43, 0.11)',
     accentBorder: 'rgba(186, 75, 43, 0.38)',
@@ -48,7 +48,7 @@ const UI_THEMES = {
     borderStrong: '#47433D',
     text: '#ECE8E1',
     textSub: '#ABA49B',
-    textMuted: '#787169',
+    textMuted: '#968F86',
     accent: '#D46A45',
     accentSoft: 'rgba(212, 106, 69, 0.16)',
     accentBorder: 'rgba(212, 106, 69, 0.45)',
@@ -150,6 +150,12 @@ const INTERVAL_NAMES = ['R', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b
 
 const SINGLE_DOT_FRETS = [3, 5, 7, 9, 15, 17, 19, 21];
 const DOUBLE_DOT_FRETS = [12, 24];
+// 인레이 세로 위치(%): 줄 위가 아니라 줄과 줄 사이에 오도록 줄 수별로 지정
+const INLAY_POSITIONS = {
+  4: { single: 50, double: [25, 75] },
+  5: { single: 40, double: [20, 80] },
+  6: { single: 50, double: [33.33, 66.67] }
+};
 
 const BEAT_SUBDIVISIONS = [
   { id: '4bit',    label: '4분',  fullLabel: '4비트',  notesPerBeat: 1 },
@@ -794,6 +800,12 @@ function detectIsMobileDevice() {
   return ((isPhoneUa || isUadMobile) && window.innerWidth < 1024) || isCoarseSmall || window.innerWidth < 768;
 }
 
+// 지판 기본 배치: 휴대폰·태블릿처럼 24프렛이 한 화면에 다 들어가지 않는 폭에서는 2단(12+12)
+function getPreferredBoardLayout() {
+  if (typeof window === 'undefined') return 'scroll';
+  return detectIsMobileDevice() || window.innerWidth < 1200 ? 'split' : 'scroll';
+}
+
 // 순수 Web Audio API 사운드 엔진 (외부 음원 URL 없음)
 class StudioAudioEngine {
   constructor() {
@@ -1187,7 +1199,7 @@ function CleanSectionDropdown({ value, items, onChange, theme, showArrows = true
             {currentItem.badge && (
               <span
                 style={{ color: theme.textMuted, backgroundColor: theme.inset }}
-                className="hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
+                className="hidden sm:inline-block font-mono text-[11px] px-1.5 py-0.5 rounded shrink-0"
               >
                 {currentItem.badge}
               </span>
@@ -1231,13 +1243,13 @@ function CleanSectionDropdown({ value, items, onChange, theme, showArrows = true
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className={`text-xs ${selected ? 'font-bold' : 'font-medium'}`}>{item.label}</span>
                       {item.badge && (
-                        <span style={{ color: theme.textMuted }} className="font-mono text-[10px]">
+                        <span style={{ color: theme.textMuted }} className="font-mono text-[11px]">
                           {item.badge}
                         </span>
                       )}
                     </div>
                     {item.desc && (
-                      <p style={{ color: theme.textMuted }} className="text-[10.5px] leading-snug mt-0.5">
+                      <p style={{ color: theme.textMuted }} className="text-[11.5px] leading-snug mt-0.5">
                         {item.desc}
                       </p>
                     )}
@@ -1324,6 +1336,12 @@ function FretboardView({
 }) {
   const isBass = INSTRUMENTS[instrument].isBass;
   const wood = WOOD_THEMES[woodFinish] || WOOD_THEMES.rosewood;
+  // 화면 낭독기용 음 설명 (예: "3번 줄 5프렛 C · R")
+  const describeNote = (sIdx, fret, midi, matched) => {
+    const pos = fret === 0 ? '개방현' : `${fret}프렛`;
+    const degrees = matched && matched.length ? [...new Set(matched.map((m) => m.info.intervalLabel))].join('/') : '';
+    return `${sIdx + 1}번 줄 ${pos} ${getMidiNoteLabel(midi, useFlats)}${degrees ? ` · ${degrees}` : ''}`;
+  };
   const boxMin = Math.min(positionBox.start, positionBox.end);
   const boxMax = Math.max(positionBox.start, positionBox.end);
 
@@ -1447,7 +1465,7 @@ function FretboardView({
       >
         <div className="flex items-center gap-1 w-full justify-center">
           {!compactMode && (
-            <span style={{ color: wood.stripText }} className="text-[9.5px] font-mono w-2.5 text-right opacity-70">
+            <span style={{ color: wood.stripText }} className="text-[11px] font-mono w-2.5 text-right opacity-70">
               {sIdx + 1}
             </span>
           )}
@@ -1461,7 +1479,7 @@ function FretboardView({
               borderColor: wood.stripBorder
             }}
             className={`border rounded text-center font-mono font-bold focus:outline-none cursor-pointer ${
-              compactMode ? 'w-10 py-0.5 text-[9px]' : 'w-12 py-0.5 text-[10.5px]'
+              compactMode ? 'w-10 py-0.5 text-[10px]' : 'w-12 py-0.5 text-[11.5px]'
             }`}
           >
             {buildTuningOptions()}
@@ -1507,6 +1525,8 @@ function FretboardView({
                   data-fret-btn="0"
                   data-str-idx={sIdx}
                   title={`${sIdx + 1}번줄 개방현 (${getMidiNoteLabel(openMidi, useFlats)})`}
+                  aria-label={describeNote(sIdx, 0, openMidi, matched)}
+                  aria-pressed={Boolean(isSelected)}
                   onClick={() => onSelectNote(sIdx, 0, openMidi, true)}
                   style={{
                     ...badge.style,
@@ -1518,7 +1538,7 @@ function FretboardView({
                       : 'none',
                     outlineOffset: isSelected ? '2px' : '1px'
                   }}
-                  className={`relative ${badge.shapeClass} ${badge.sizeClass} ${isDimmed ? 'opacity-30' : ''} ${
+                  className={`fb-hit relative ${badge.shapeClass} ${badge.sizeClass} ${isDimmed ? 'opacity-30' : ''} ${
                     isBlockPlaying ? 'scale-[1.15]' : isSelected ? 'scale-105' : ''
                   } font-mono font-bold flex items-center justify-center cursor-pointer transition-transform active:scale-95 leading-none`}
                 >
@@ -1532,13 +1552,15 @@ function FretboardView({
               data-fret-btn="0"
               data-str-idx={sIdx}
               title={`${sIdx + 1}번줄 개방현 (${getMidiNoteLabel(openMidi, useFlats)})`}
+              aria-label={describeNote(sIdx, 0, openMidi, null)}
+              aria-pressed={Boolean(isSelected)}
               onClick={() => onSelectNote(sIdx, 0, openMidi, true)}
               style={{
                 zIndex: 26,
                 backgroundColor: isSelected ? theme.accent : wood.openGhostBg,
                 color: isSelected ? '#FFFFFF' : wood.openGhostText
               }}
-              className={`relative rounded-full font-mono font-bold flex items-center justify-center cursor-pointer transition ${
+              className={`fb-hit relative rounded-full font-mono font-bold flex items-center justify-center cursor-pointer transition ${
                 compactMode ? 'w-3.5 h-3.5 text-[7.5px]' : 'w-4 h-4 text-[8.5px]'
               } ${isSelected ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`}
             >
@@ -1561,7 +1583,7 @@ function FretboardView({
         {includeHeadstock && !leftHanded && (
           <>
             <div
-              className={`text-center font-mono text-[9.5px] font-semibold py-1.5 shrink-0 ${
+              className={`text-center font-mono text-[10.5px] font-semibold py-1.5 shrink-0 ${
                 isScroll ? 'sticky left-0' : ''
               }`}
               style={{
@@ -1620,7 +1642,7 @@ function FretboardView({
                   fontWeight: inBox || isDouble || isSingle ? 700 : 500
                 }}
                 className={`flex-1 min-w-0 text-center font-mono tabular-nums py-1.5 transition-colors ${
-                  compactMode ? 'text-[9px]' : 'text-[10.5px]'
+                  compactMode ? 'text-[10px]' : 'text-[12px]'
                 }`}
               >
                 {fret}
@@ -1642,7 +1664,7 @@ function FretboardView({
               {isTop ? 'N' : ''}
             </div>
             <div
-              className={`text-center font-mono text-[9.5px] font-semibold py-1.5 shrink-0 ${
+              className={`text-center font-mono text-[10.5px] font-semibold py-1.5 shrink-0 ${
                 isScroll ? 'sticky right-0' : ''
               }`}
               style={{
@@ -1675,6 +1697,7 @@ function FretboardView({
             )}
             <div className="flex flex-1 min-w-0">
               {frets.map((fret) => {
+                const inlay = INLAY_POSITIONS[stringMidi.length] || INLAY_POSITIONS[6];
                 const isSingle = SINGLE_DOT_FRETS.includes(fret);
                 const isDouble = DOUBLE_DOT_FRETS.includes(fret);
                 const inBox = positionBox.enabled && fret >= boxMin && fret <= boxMax;
@@ -1689,19 +1712,19 @@ function FretboardView({
                   >
                     {isSingle && (
                       <div
-                        className="w-2.5 h-2.5 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
-                        style={{ backgroundColor: wood.inlayBg, border: `1px solid ${wood.inlayBorder}` }}
+                        className="w-2.5 h-2.5 rounded-full absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
+                        style={{ top: `${inlay.single}%`, backgroundColor: wood.inlayBg, border: `1px solid ${wood.inlayBorder}` }}
                       />
                     )}
                     {isDouble && (
                       <>
                         <div
-                          className="w-2.5 h-2.5 rounded-full absolute left-1/2 top-[26%] -translate-x-1/2 -translate-y-1/2"
-                          style={{ backgroundColor: wood.doubleInlayBg, border: `1px solid ${wood.doubleInlayBorder}` }}
+                          className="w-2.5 h-2.5 rounded-full absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
+                          style={{ top: `${inlay.double[0]}%`, backgroundColor: wood.doubleInlayBg, border: `1px solid ${wood.doubleInlayBorder}` }}
                         />
                         <div
-                          className="w-2.5 h-2.5 rounded-full absolute left-1/2 top-[74%] -translate-x-1/2 -translate-y-1/2"
-                          style={{ backgroundColor: wood.doubleInlayBg, border: `1px solid ${wood.doubleInlayBorder}` }}
+                          className="w-2.5 h-2.5 rounded-full absolute left-1/2 -translate-x-1/2 -translate-y-1/2"
+                          style={{ top: `${inlay.double[1]}%`, backgroundColor: wood.doubleInlayBg, border: `1px solid ${wood.doubleInlayBorder}` }}
                         />
                       </>
                     )}
@@ -1729,7 +1752,7 @@ function FretboardView({
 
                 {!includeHeadstock && (
                   <div
-                    className="flex items-center justify-center font-mono text-[9.5px] font-semibold shrink-0"
+                    className="flex items-center justify-center font-mono text-[10.5px] font-semibold shrink-0"
                     style={{
                       width: `${headWidth + nutSpacerW}px`,
                       minWidth: `${headWidth + nutSpacerW}px`,
@@ -1785,6 +1808,8 @@ function FretboardView({
                                 type="button"
                                 data-fret-btn={fret}
                                 data-str-idx={sIdx}
+                                aria-label={describeNote(sIdx, fret, midi, matched)}
+                                aria-pressed={Boolean(isSelected)}
                                 onClick={() => onSelectNote(sIdx, fret, midi, false)}
                                 style={{
                                   ...badge.style,
@@ -1795,7 +1820,7 @@ function FretboardView({
                                     : 'none',
                                   outlineOffset: isSelected ? '2px' : '1px'
                                 }}
-                                className={`relative ${badge.shapeClass} ${badge.sizeClass} ${isDimmed ? 'opacity-25' : ''} ${
+                                className={`fb-hit relative ${badge.shapeClass} ${badge.sizeClass} ${isDimmed ? 'opacity-25' : ''} ${
                                   isBlockPlaying ? 'scale-[1.15]' : isSelected ? 'scale-105' : ''
                                 } font-mono font-bold flex items-center justify-center cursor-pointer transition-transform active:scale-95 leading-none`}
                               >
@@ -1808,13 +1833,15 @@ function FretboardView({
                             type="button"
                             data-fret-btn={fret}
                             data-str-idx={sIdx}
+                            aria-label={describeNote(sIdx, fret, midi, null)}
+                            aria-pressed={Boolean(isSelected)}
                             onClick={() => onSelectNote(sIdx, fret, midi, false)}
                             style={{
                               zIndex: 18,
                               backgroundColor: isSelected ? theme.accent : (wood.id === 'maple' ? 'rgba(30,27,24,0.75)' : 'rgba(244,239,230,0.92)'),
                               color: isSelected ? '#FFFFFF' : (wood.id === 'maple' ? '#FAF8F4' : '#1E1B18')
                             }}
-                            className={`relative rounded-full font-mono font-bold flex items-center justify-center cursor-pointer transition ${
+                            className={`fb-hit relative rounded-full font-mono font-bold flex items-center justify-center cursor-pointer transition ${
                               compactMode ? 'w-4 h-4 text-[7.5px]' : 'w-6 h-6 text-[9.5px]'
                             } ${isSelected ? 'opacity-100' : 'opacity-0 hover:opacity-85'}`}
                           >
@@ -1981,7 +2008,7 @@ function TechniqueTutorialPage({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="space-y-1">
-                  <div style={{ color: theme.textMuted }} className="flex flex-wrap items-center gap-2 text-[11px] font-medium">
+                  <div style={{ color: theme.textMuted }} className="flex flex-wrap items-center gap-2 text-[12px] font-medium">
                     <span>{tut.target === 'bass' ? '베이스' : tut.target === 'guitar' ? '기타' : '기타 · 베이스'}</span>
                     <span>·</span>
                     <span>{tut.level}</span>
@@ -2000,7 +2027,7 @@ function TechniqueTutorialPage({
                     backgroundColor: isDone ? theme.play : theme.inset,
                     color: isDone ? '#FFFFFF' : theme.textSub
                   }}
-                  className="shrink-0 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
+                  className="shrink-0 px-2.5 py-1 rounded-md text-[12px] font-semibold flex items-center gap-1 cursor-pointer transition"
                 >
                   <Icon name="check" className="w-3.5 h-3.5" />
                   <span>{isDone ? '완료' : '체크'}</span>
@@ -2017,7 +2044,7 @@ function TechniqueTutorialPage({
                   borderColor: theme.border,
                   color: theme.text
                 }}
-                className="border rounded-lg px-3.5 py-2.5 text-[11.5px] font-mono overflow-x-auto leading-relaxed"
+                className="border rounded-lg px-3.5 py-2.5 text-[12px] font-mono overflow-x-auto leading-relaxed"
               >
                 {tut.tab}
               </pre>
@@ -2073,7 +2100,7 @@ function TechniqueTutorialPage({
             <Icon name="chevronLeft" className="w-3.5 h-3.5" />
             <span>이전</span>
           </button>
-          <span style={{ color: theme.textMuted }} className="text-[11px] font-mono">
+          <span style={{ color: theme.textMuted }} className="text-[12px] font-mono">
             {activeIdx + 1} / {filtered.length}
           </span>
           <button
@@ -2189,7 +2216,7 @@ function ScaleTheoryPage({
               style={{ backgroundColor: theme.inset }}
               className="flex items-center gap-1.5 rounded-lg px-2.5 py-1"
             >
-              <span style={{ color: theme.textMuted }} className="text-[11px] font-medium">기준 키</span>
+              <span style={{ color: theme.textMuted }} className="text-[12px] font-medium">기준 키</span>
               <select
                 value={theoryRoot}
                 onChange={(e) => setTheoryRoot(Number(e.target.value))}
@@ -2272,7 +2299,7 @@ function ScaleTheoryPage({
             <h3 style={{ color: theme.text }} className="text-sm font-bold">
               2. 12반음 도수표 <span style={{ color: theme.accent }} className="font-mono">({rootName} 기준)</span>
             </h3>
-            <span style={{ color: theme.textMuted }} className="text-[11px]">1프렛 = 반음(+1F) · 12프렛 = 옥타브</span>
+            <span style={{ color: theme.textMuted }} className="text-[12px]">1프렛 = 반음(+1F) · 12프렛 = 옥타브</span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
@@ -2288,7 +2315,7 @@ function ScaleTheoryPage({
                   }}
                   className="border rounded-lg p-3 space-y-1"
                 >
-                  <div className="flex items-center justify-between font-mono text-[11px]">
+                  <div className="flex items-center justify-between font-mono text-[12px]">
                     <span style={{ color: isRoot ? theme.accent : theme.text }} className="font-bold">
                       {item.symbol}
                     </span>
@@ -2298,10 +2325,10 @@ function ScaleTheoryPage({
                     <span style={{ color: theme.text }} className="font-mono text-sm font-bold">
                       {getNoteName(pc, useFlats)}
                     </span>
-                    <span style={{ color: theme.textMuted }} className="text-[10px]">{item.role}</span>
+                    <span style={{ color: theme.textMuted }} className="text-[11px]">{item.role}</span>
                   </div>
-                  <div style={{ color: theme.text }} className="text-[11px] font-semibold">{item.ko}</div>
-                  <p style={{ color: theme.textSub }} className="text-[10.5px] leading-snug">{item.mood}</p>
+                  <div style={{ color: theme.text }} className="text-[12px] font-semibold">{item.ko}</div>
+                  <p style={{ color: theme.textSub }} className="text-[11.5px] leading-snug">{item.mood}</p>
                 </div>
               );
             })}
@@ -2375,7 +2402,7 @@ function ScaleTheoryPage({
                     className="border rounded-xl p-4 flex flex-col gap-3"
                   >
                     <div>
-                      <div style={{ color: theme.textMuted }} className="text-[11px] font-medium mb-0.5">
+                      <div style={{ color: theme.textMuted }} className="text-[12px] font-medium mb-0.5">
                         {meta.categoryLabel} · {sc.intervals.length}음계
                       </div>
                       <h4 style={{ color: theme.text }} className="text-[15px] font-bold">
@@ -2418,8 +2445,8 @@ function ScaleTheoryPage({
                             }}
                             className="border rounded py-1 text-center font-mono leading-tight"
                           >
-                            <div className="text-[10px] font-bold">{getScaleIntervalDisplay(sc.id, iv)}</div>
-                            <div className="text-[9px] opacity-85">{getNoteName((theoryRoot + iv) % 12, useFlats)}</div>
+                            <div className="text-[11px] font-bold">{getScaleIntervalDisplay(sc.id, iv)}</div>
+                            <div className="text-[11px] opacity-85">{getNoteName((theoryRoot + iv) % 12, useFlats)}</div>
                           </div>
                         );
                       })}
@@ -2428,7 +2455,7 @@ function ScaleTheoryPage({
                     <div style={{ color: theme.textSub }} className="text-xs space-y-1">
                       <div>
                         <strong style={{ color: theme.text }}>간격:</strong> {meta.steps}{' '}
-                        <span style={{ color: theme.textMuted }} className="font-mono text-[10.5px]">({meta.stepNumbers})</span>
+                        <span style={{ color: theme.textMuted }} className="font-mono text-[11.5px]">({meta.stepNumbers})</span>
                       </div>
                       <div>
                         <strong style={{ color: theme.text }}>특징음:</strong> {meta.charLabel} ·{' '}
@@ -2478,7 +2505,7 @@ function ScaleTheoryPage({
                 <Icon name="chevronLeft" className="w-3.5 h-3.5" />
                 이전
               </button>
-              <span style={{ color: theme.textMuted }} className="text-[11px] font-mono">
+              <span style={{ color: theme.textMuted }} className="text-[12px] font-mono">
                 {activeScaleIdx + 1} / {filteredScales.length}
               </span>
               <button
@@ -2515,7 +2542,7 @@ function ScaleTheoryPage({
                 <div style={{ borderColor: theme.border }} className="overflow-x-auto border rounded-lg">
                   <table className="w-full border-collapse min-w-[520px] text-left">
                     <thead>
-                      <tr style={{ backgroundColor: theme.inset, borderColor: theme.border }} className="border-b text-[11px] font-mono">
+                      <tr style={{ backgroundColor: theme.inset, borderColor: theme.border }} className="border-b text-[12px] font-mono">
                         <th style={{ color: theme.textSub }} className="py-2 px-3 font-sans font-semibold">스케일</th>
                         {group.degrees.map((d) => (
                           <th key={d.iv} style={{ color: theme.textMuted }} className="py-2 px-1.5 text-center font-medium">
@@ -2541,7 +2568,7 @@ function ScaleTheoryPage({
                             <td style={{ color: theme.text }} className="py-2 px-3 text-xs font-semibold whitespace-nowrap">
                               {sc.name.split(' (')[0]}
                               {isBase && (
-                                <span style={{ color: theme.textMuted }} className="ml-1.5 text-[10px] font-normal">
+                                <span style={{ color: theme.textMuted }} className="ml-1.5 text-[11px] font-normal">
                                   기준
                                 </span>
                               )}
@@ -2550,7 +2577,7 @@ function ScaleTheoryPage({
                               const has = ivSet.has(d.iv);
                               const isDiff = has && !baseSet.has(d.iv);
                               return (
-                                <td key={d.iv} className="py-2 px-1.5 text-center font-mono text-[11px]">
+                                <td key={d.iv} className="py-2 px-1.5 text-center font-mono text-[12px]">
                                   {has ? (
                                     <span
                                       style={{
@@ -2700,7 +2727,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
     },
     {
       q: '지판의 프렛을 클릭했는데 소리가 나지 않아요.',
-      a: '스크롤하거나 음을 확인할 때 원치 않는 소리가 겹치지 않도록 지판 클릭은 무음 정보 확인 전용입니다. 소리는 재생 버튼이나 스페이스바(Space)로 블럭 반복 재생을 켜서 들을 수 있습니다.'
+      a: '기본값은 무음이에요. 지판 카드 위쪽의 "클릭 소리" 버튼을 켜면 음을 누를 때마다 소리가 납니다. 스케일 전체는 재생 버튼이나 스페이스바(Space)로 블럭 반복 재생을 켜서 들을 수 있어요.'
     },
     {
       q: '0번 프렛 칸이 안 보이는데 개방현은 어떻게 보나요?',
@@ -2767,7 +2794,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
                 style={{ borderColor: theme.border }}
                 className="border-t pt-3 space-y-1"
               >
-                <div style={{ color: theme.accent }} className="font-mono text-[11px] font-bold">{no}</div>
+                <div style={{ color: theme.accent }} className="font-mono text-[12px] font-bold">{no}</div>
                 <h4 style={{ color: theme.text }} className="text-[13px] font-bold">{title}</h4>
                 <p style={{ color: theme.textSub }} className="text-xs leading-relaxed">{desc}</p>
               </div>
@@ -2787,7 +2814,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
               {
                 el: (
                   <div
-                    className="w-7 h-7 rounded-[6px] font-mono text-[11px] font-bold flex items-center justify-center shrink-0"
+                    className="w-7 h-7 rounded-[6px] font-mono text-[12px] font-bold flex items-center justify-center shrink-0"
                     style={{ backgroundColor: LAYER_THEMES[0].bg, color: '#FFF', border: `2.5px solid ${wood.rootStroke}` }}
                   >A</div>
                 ),
@@ -2797,7 +2824,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
               {
                 el: (
                   <div
-                    className="w-7 h-7 rounded-full font-mono text-[11px] font-bold flex items-center justify-center shrink-0"
+                    className="w-7 h-7 rounded-full font-mono text-[12px] font-bold flex items-center justify-center shrink-0"
                     style={{ backgroundColor: LAYER_THEMES[0].bg, color: '#FFF' }}
                   >C</div>
                 ),
@@ -2807,7 +2834,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
               {
                 el: (
                   <div
-                    className="w-7 h-7 rounded-full font-mono text-[11px] font-bold text-white flex items-center justify-center shrink-0"
+                    className="w-7 h-7 rounded-full font-mono text-[12px] font-bold text-white flex items-center justify-center shrink-0"
                     style={{ background: `linear-gradient(135deg, ${LAYER_THEMES[0].bg} 49%, ${LAYER_THEMES[1].bg} 51%)`, border: '1.5px solid #F7E8C4' }}
                   >E</div>
                 ),
@@ -2817,7 +2844,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
               {
                 el: (
                   <div
-                    className="w-7 h-7 rounded-full font-mono text-[11px] font-bold text-white flex items-center justify-center shrink-0"
+                    className="w-7 h-7 rounded-full font-mono text-[12px] font-bold text-white flex items-center justify-center shrink-0"
                     style={{ backgroundColor: theme.play, border: `2px solid ${wood.id === 'maple' ? '#1E1B18' : '#FFFFFF'}` }}
                   >D</div>
                 ),
@@ -2827,7 +2854,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
               {
                 el: (
                   <div
-                    className="w-7 h-7 rounded-full font-mono text-[11px] font-bold flex items-center justify-center shrink-0"
+                    className="w-7 h-7 rounded-full font-mono text-[12px] font-bold flex items-center justify-center shrink-0"
                     style={{ backgroundColor: LAYER_THEMES[1].bg, color: '#FFF', outline: `2px solid ${theme.accent}`, outlineOffset: '2px' }}
                   >G</div>
                 ),
@@ -2838,7 +2865,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
                 el: (
                   <div className="relative w-7 h-7 flex items-center justify-center shrink-0">
                     <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-2 rounded-sm" style={{ background: wood.nutBg }} />
-                    <div className="relative w-5 h-5 rounded-full font-mono text-[9.5px] font-bold text-white flex items-center justify-center" style={{ backgroundColor: LAYER_THEMES[2].bg }}>E</div>
+                    <div className="relative w-5 h-5 rounded-full font-mono text-[11px] font-bold text-white flex items-center justify-center" style={{ backgroundColor: LAYER_THEMES[2].bg }}>E</div>
                   </div>
                 ),
                 title: '너트(N) 위 개방현',
@@ -2853,7 +2880,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
                 {item.el}
                 <div className="min-w-0">
                   <div style={{ color: theme.text }} className="font-bold">{item.title}</div>
-                  <p style={{ color: theme.textSub }} className="text-[11px] leading-snug mt-0.5">{item.desc}</p>
+                  <p style={{ color: theme.textSub }} className="text-[12px] leading-snug mt-0.5">{item.desc}</p>
                 </div>
               </div>
             ))}
@@ -2874,11 +2901,11 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
                 style={{ backgroundColor: theme.surfaceAlt, borderColor: theme.border }}
                 className="border rounded-xl p-4 flex flex-col gap-2.5"
               >
-                <div style={{ color: theme.textMuted }} className="text-[11px] font-medium">
+                <div style={{ color: theme.textMuted }} className="text-[12px] font-medium">
                   {r.label} · <span className="font-mono">{r.config.bpm} BPM</span>
                 </div>
                 <h4 style={{ color: theme.text }} className="text-sm font-bold">{r.title}</h4>
-                <div style={{ color: theme.accent }} className="font-mono text-[11px] font-semibold">{r.subtitle}</div>
+                <div style={{ color: theme.accent }} className="font-mono text-[12px] font-semibold">{r.subtitle}</div>
                 <p style={{ color: theme.textSub }} className="text-xs leading-relaxed">{r.desc}</p>
                 <button
                   type="button"
@@ -2929,7 +2956,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
                     backgroundColor: glossaryCat === c.id ? theme.surface : 'transparent',
                     color: glossaryCat === c.id ? theme.text : theme.textMuted
                   }}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-[12px] font-semibold cursor-pointer"
                 >
                   {c.label}
                 </button>
@@ -2954,9 +2981,9 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
               >
                 <div className="flex items-start justify-between gap-2">
                   <h4 style={{ color: theme.text }} className="text-xs font-bold">{item.term}</h4>
-                  <span style={{ color: theme.textMuted }} className="text-[10px] shrink-0">{item.catLabel}</span>
+                  <span style={{ color: theme.textMuted }} className="text-[11px] shrink-0">{item.catLabel}</span>
                 </div>
-                <p style={{ color: theme.textSub }} className="text-[11.5px] leading-relaxed">{item.desc}</p>
+                <p style={{ color: theme.textSub }} className="text-[12px] leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -3022,7 +3049,13 @@ function GuitarScaleWorkspaceApp() {
       return 'rosewood';
     }
   });
+  const [clickSound, setClickSound] = useState(() => {
+    try { return window.localStorage.getItem('gs_click_sound_v1') === 'on'; } catch { return false; }
+  });
   const theme = UI_THEMES[colorMode] || UI_THEMES.light;
+  useEffect(() => {
+    try { window.localStorage.setItem('gs_click_sound_v1', clickSound ? 'on' : 'off'); } catch { /* ignore */ }
+  }, [clickSound]);
 
   useEffect(() => {
     try { window.localStorage.setItem('gs_ui_theme_v3', colorMode); } catch { /* ignore */ }
@@ -3055,7 +3088,7 @@ function GuitarScaleWorkspaceApp() {
   const [boxFormatMode, setBoxFormatMode] = useState('five-box');
   const [positionBox, setPositionBox] = useState({ enabled: false, start: 5, end: 8 });
   const [showCustomRange, setShowCustomRange] = useState(false);
-  const [boardLayout, setBoardLayout] = useState(() => (detectIsMobileDevice() ? 'split' : 'scroll'));
+  const [boardLayout, setBoardLayout] = useState(() => getPreferredBoardLayout());
 
   const [layers, setLayers] = useState([
     { id: 1, root: 9, scaleId: 'minor-penta', visible: true, solo: false, colorIndex: 0 },
@@ -3109,6 +3142,7 @@ function GuitarScaleWorkspaceApp() {
   const tapTimesRef = useRef([]);
   const toastTimersRef = useRef([]);
   const prevMobileRef = useRef(isDetectedMobile);
+  const layoutPrefRef = useRef(getPreferredBoardLayout());
 
   mutedRef.current = muted;
 
@@ -3139,9 +3173,11 @@ function GuitarScaleWorkspaceApp() {
       resizeTimer = window.setTimeout(() => {
         const nextMobile = detectIsMobileDevice();
         setIsDetectedMobile(nextMobile);
-        if (prevMobileRef.current !== nextMobile) {
-          prevMobileRef.current = nextMobile;
-          setBoardLayout(nextMobile ? 'split' : 'scroll');
+        prevMobileRef.current = nextMobile;
+        const nextLayout = getPreferredBoardLayout();
+        if (layoutPrefRef.current !== nextLayout) {
+          layoutPrefRef.current = nextLayout;
+          setBoardLayout(nextLayout);
         }
       }, 140);
     };
@@ -3434,7 +3470,10 @@ function GuitarScaleWorkspaceApp() {
   const handleSelectNote = useCallback((stringIdx, fret, midi, isOpen) => {
     const pc = ((midi % 12) + 12) % 12;
     setLastClickedNote({ stringIdx, stringNum: stringIdx + 1, fret, midi, pc, isOpen });
-  }, []);
+    if (clickSound) {
+      audioEngine.playNote(midi, { duration: 0.9, isBass: INSTRUMENTS[instrument].isBass, muted });
+    }
+  }, [clickSound, instrument, muted]);
 
   const handleApplyPositionBox = useCallback(
     (box) => {
@@ -3817,12 +3856,12 @@ function GuitarScaleWorkspaceApp() {
           </h2>
           <span
             style={{ backgroundColor: theme.inset, color: theme.textMuted }}
-            className="text-[10.5px] font-mono px-1.5 py-0.5 rounded"
+            className="text-[11.5px] font-mono px-1.5 py-0.5 rounded"
           >
             {INSTRUMENTS[instrument].label}
           </span>
         </div>
-        <span style={{ color: theme.textMuted }} className="text-[11px] hidden sm:inline">
+        <span style={{ color: theme.textMuted }} className="text-[12px] hidden sm:inline">
           튜닝 프리셋이나 각 줄 음정을 바꾸면 지판이 즉시 갱신됩니다
         </span>
       </div>
@@ -3999,7 +4038,7 @@ function GuitarScaleWorkspaceApp() {
               style={{ backgroundColor: theme.surfaceAlt, borderColor: theme.border }}
               className="border rounded-lg py-1.5 px-2 flex items-center justify-between gap-1"
             >
-              <span style={{ color: theme.textMuted }} className="text-[10.5px] font-mono">{idx + 1}번</span>
+              <span style={{ color: theme.textMuted }} className="text-[11.5px] font-mono">{idx + 1}번</span>
               <span style={{ color: theme.text }} className="font-mono text-xs font-bold">
                 {getMidiNoteLabel(midi, useFlats)}
               </span>
@@ -4008,7 +4047,7 @@ function GuitarScaleWorkspaceApp() {
                   type="button"
                   onClick={() => handleChangeStringMidi(idx, midi - 1)}
                   style={{ color: theme.textSub, backgroundColor: theme.inset }}
-                  className="w-5 h-5 rounded text-[11px] font-mono cursor-pointer leading-none hover:opacity-80"
+                  className="w-5 h-5 rounded text-[12px] font-mono cursor-pointer leading-none hover:opacity-80"
                   title={`${idx + 1}번줄 반음 내리기`}
                 >
                   −
@@ -4017,7 +4056,7 @@ function GuitarScaleWorkspaceApp() {
                   type="button"
                   onClick={() => handleChangeStringMidi(idx, midi + 1)}
                   style={{ color: theme.textSub, backgroundColor: theme.inset }}
-                  className="w-5 h-5 rounded text-[11px] font-mono cursor-pointer leading-none hover:opacity-80"
+                  className="w-5 h-5 rounded text-[12px] font-mono cursor-pointer leading-none hover:opacity-80"
                   title={`${idx + 1}번줄 반음 올리기`}
                 >
                   +
@@ -4062,7 +4101,7 @@ function GuitarScaleWorkspaceApp() {
               </button>
             ))}
             <span style={{ color: theme.text }} className="font-mono text-lg font-bold tabular-nums">
-              {bpm} <span style={{ color: theme.textMuted }} className="text-[10px]">BPM</span>
+              {bpm} <span style={{ color: theme.textMuted }} className="text-[11px]">BPM</span>
             </span>
             {[1, 5].map((d) => (
               <button
@@ -4106,7 +4145,7 @@ function GuitarScaleWorkspaceApp() {
                     backgroundColor: boardLayout === mode.id ? theme.surface : 'transparent',
                     color: boardLayout === mode.id ? theme.text : theme.textMuted
                   }}
-                  className="px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer"
+                  className="px-2 py-1 rounded text-[11.5px] font-semibold cursor-pointer"
                 >
                   {mode.label}
                 </button>
@@ -4121,7 +4160,7 @@ function GuitarScaleWorkspaceApp() {
                 {INSTRUMENTS[instrument].label} · 1–24프렛{leftHanded ? ' (왼손)' : ''}
               </span>
 
-              <div style={{ color: theme.textMuted }} className="flex flex-wrap items-center gap-2.5 text-[11px]">
+              <div style={{ color: theme.textMuted }} className="flex flex-wrap items-center gap-2.5 text-[12px]">
                 <span className="inline-flex items-center gap-1">
                   <span
                     className="w-2.5 h-2.5 rounded-[3px] inline-block"
@@ -4156,6 +4195,43 @@ function GuitarScaleWorkspaceApp() {
         </div>
 
         <div className="flex flex-wrap items-center gap-1.5 justify-between sm:justify-end">
+          {!isCompact && (
+            <div style={{ backgroundColor: theme.inset }} className="inline-flex rounded-lg p-0.5" title="지판 배치">
+              {[
+                { id: 'split', label: '2단(12+12)' },
+                { id: 'scroll', label: '한 줄' }
+              ].map((mode) => (
+                <button
+                  key={mode.id}
+                  type="button"
+                  onClick={() => setBoardLayout(mode.id)}
+                  aria-pressed={boardLayout === mode.id}
+                  style={{
+                    backgroundColor: boardLayout === mode.id ? theme.surface : 'transparent',
+                    color: boardLayout === mode.id ? theme.text : theme.textMuted
+                  }}
+                  className="px-2 py-1 rounded-md text-[12px] font-semibold cursor-pointer whitespace-nowrap"
+                >
+                  {mode.label}
+                </button>
+              ))}
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => setClickSound((v) => !v)}
+            aria-pressed={clickSound}
+            title={clickSound ? '지판을 누를 때 소리 끄기' : '지판을 누를 때 소리 켜기'}
+            style={{
+              backgroundColor: clickSound ? theme.playSoft : theme.inset,
+              borderColor: clickSound ? theme.playBorder : 'transparent',
+              color: clickSound ? theme.play : theme.textSub
+            }}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[12px] font-semibold cursor-pointer whitespace-nowrap"
+          >
+            <Icon name={clickSound ? 'volume' : 'mute'} className="w-3.5 h-3.5" />
+            {isCompact ? (clickSound ? '소리 켬' : '소리 끔') : `클릭 소리 ${clickSound ? '켬' : '끔'}`}
+          </button>
           <div
             style={{ backgroundColor: theme.inset }}
             className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg"
@@ -4183,7 +4259,7 @@ function GuitarScaleWorkspaceApp() {
                       color: woodFinish === w.id ? theme.text : theme.textMuted,
                       fontWeight: woodFinish === w.id ? 700 : 500
                     }}
-                    className="text-[11px]"
+                    className="text-[12px]"
                   >
                     {w.label}
                   </span>
@@ -4193,7 +4269,7 @@ function GuitarScaleWorkspaceApp() {
           </div>
 
           <div className="flex items-center gap-1">
-            {!isCompact && <span style={{ color: theme.textMuted }} className="text-[11px] mr-0.5">이동</span>}
+            {!isCompact && <span style={{ color: theme.textMuted }} className="text-[12px] mr-0.5">이동</span>}
             {(isCompact ? [1, 5, 12, 17, 24] : [1, 5, 9, 12, 17, 24]).map((f) => (
               <button
                 key={f}
@@ -4201,7 +4277,7 @@ function GuitarScaleWorkspaceApp() {
                 onClick={() => scrollToFret(f)}
                 style={{ color: theme.textSub, backgroundColor: theme.inset }}
                 className={`rounded font-mono font-semibold cursor-pointer hover:opacity-80 ${
-                  isCompact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-[11px]'
+                  isCompact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-[12px]'
                 }`}
               >
                 {isCompact ? f : `${f}F`}
@@ -4222,7 +4298,7 @@ function GuitarScaleWorkspaceApp() {
           {lastNoteMeta ? (
             <>
               <div className="flex flex-wrap items-center gap-2 text-xs">
-                <span style={{ color: theme.textMuted }} className="text-[11px]">선택한 음</span>
+                <span style={{ color: theme.textMuted }} className="text-[12px]">선택한 음</span>
                 <span
                   style={{ backgroundColor: theme.accent, color: '#FFFFFF' }}
                   className="px-2 py-0.5 rounded font-mono font-bold text-xs"
@@ -4232,11 +4308,11 @@ function GuitarScaleWorkspaceApp() {
                 <span style={{ color: theme.text }} className="font-semibold">{lastNoteMeta.posLabel}</span>
                 <span
                   style={{ backgroundColor: theme.goldSoft, color: theme.goldText, borderColor: theme.goldBorder }}
-                  className="px-1.5 py-0.5 rounded border font-mono text-[11px] font-bold"
+                  className="px-1.5 py-0.5 rounded border font-mono text-[12px] font-bold"
                 >
                   {lastNoteMeta.intervalText}
                 </span>
-                <span style={{ color: theme.textMuted }} className="text-[11px] hidden md:inline">
+                <span style={{ color: theme.textMuted }} className="text-[12px] hidden md:inline">
                   (동일 옥타브 위치가 점선으로 함께 표시됨)
                 </span>
               </div>
@@ -4248,7 +4324,7 @@ function GuitarScaleWorkspaceApp() {
                     backgroundColor: offscreenDir ? theme.accent : theme.inset,
                     color: offscreenDir ? '#FFFFFF' : theme.text
                   }}
-                  className="px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                  className="px-2.5 py-1 rounded-md text-[12px] font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <Icon name="crosshair" className="w-3 h-3" />
                   <span>{offscreenDir === 'left' ? '← 음 위치로' : offscreenDir === 'right' ? '음 위치로 →' : '위치 보기'}</span>
@@ -4265,8 +4341,8 @@ function GuitarScaleWorkspaceApp() {
               </div>
             </>
           ) : (
-            <span style={{ color: theme.textMuted }} className="text-[11.5px]">
-              지판의 음을 클릭하면 이곳에 음이름·줄·프렛·도수가 고정 표시되며, 스크롤해도 사라지지 않습니다. (무음 확인)
+            <span style={{ color: theme.textMuted }} className="text-[12px]">
+              지판의 음을 누르면 여기에 음이름·줄·프렛·도수가 표시돼요. 스크롤해도 계속 보입니다.
             </span>
           )}
         </div>
@@ -4277,9 +4353,9 @@ function GuitarScaleWorkspaceApp() {
       {!isCompact && (
         <div
           style={{ color: theme.textMuted }}
-          className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-0.5"
+          className="flex flex-wrap items-center justify-between gap-2 text-[12px] pt-0.5"
         >
-          <span>너트(N) 위 개방현과 1~24프렛을 눌러 위치를 확인하세요. (0번 프렛 열 없음)</span>
+          <span>N 칸은 개방현(0프렛)이에요. 음을 눌러 위치를 확인해 보세요.</span>
           <span className="font-mono">
             {positionBox.enabled ? `포지션 박스 ${activeBoxMin}–${activeBoxMax}F 강조 중 · ` : ''}Space: 블럭 반복 재생
           </span>
@@ -4313,7 +4389,7 @@ function GuitarScaleWorkspaceApp() {
               backgroundColor: !positionBox.enabled ? theme.surface : 'transparent',
               color: !positionBox.enabled ? theme.text : theme.textMuted
             }}
-            className="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer"
+            className="px-2 py-1 rounded text-[12px] font-semibold cursor-pointer"
           >
             전체
           </button>
@@ -4324,7 +4400,7 @@ function GuitarScaleWorkspaceApp() {
               backgroundColor: positionBox.enabled && boxFormatMode === 'five-box' ? theme.surface : 'transparent',
               color: positionBox.enabled && boxFormatMode === 'five-box' ? theme.text : theme.textMuted
             }}
-            className="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer"
+            className="px-2 py-1 rounded text-[12px] font-semibold cursor-pointer"
           >
             5포지션
           </button>
@@ -4335,7 +4411,7 @@ function GuitarScaleWorkspaceApp() {
               backgroundColor: positionBox.enabled && boxFormatMode === 'three-nps' ? theme.surface : 'transparent',
               color: positionBox.enabled && boxFormatMode === 'three-nps' ? theme.text : theme.textMuted
             }}
-            className="px-2 py-1 rounded text-[11px] font-semibold cursor-pointer"
+            className="px-2 py-1 rounded text-[12px] font-semibold cursor-pointer"
           >
             3NPS
           </button>
@@ -4354,10 +4430,10 @@ function GuitarScaleWorkspaceApp() {
                   borderColor: active ? theme.accentBorder : theme.border,
                   color: active ? theme.accent : theme.textSub
                 }}
-                className="shrink-0 px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer flex items-center gap-1"
+                className="shrink-0 px-2 py-1 rounded-md border text-[12px] font-semibold cursor-pointer flex items-center gap-1"
               >
                 <span>{box.name}</span>
-                <span className="font-mono text-[10px] opacity-80">{box.start}–{box.end}</span>
+                <span className="font-mono text-[11px] opacity-80">{box.start}–{box.end}</span>
               </button>
             );
           })}
@@ -4371,7 +4447,7 @@ function GuitarScaleWorkspaceApp() {
             borderColor: theme.border,
             color: theme.textSub
           }}
-          className="ml-auto px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer flex items-center gap-1"
+          className="ml-auto px-2 py-1 rounded-md border text-[12px] font-medium cursor-pointer flex items-center gap-1"
         >
           <span className="font-mono">{activeBoxMin}–{activeBoxMax}F</span>
           <Icon name="chevronDown" className={`w-3 h-3 transition-transform ${showCustomRange ? 'rotate-180' : ''}`} />
@@ -4384,7 +4460,7 @@ function GuitarScaleWorkspaceApp() {
           className="rounded-lg px-3 py-2 flex flex-wrap items-center gap-4 text-xs"
         >
           <div className="flex items-center gap-2 flex-1 min-w-[140px]">
-            <span style={{ color: theme.textMuted }} className="text-[11px]">시작</span>
+            <span style={{ color: theme.textMuted }} className="text-[12px]">시작</span>
             <input
               type="range"
               min="1"
@@ -4397,7 +4473,7 @@ function GuitarScaleWorkspaceApp() {
             <span style={{ color: theme.text }} className="font-mono font-bold w-7 text-right">{positionBox.start}F</span>
           </div>
           <div className="flex items-center gap-2 flex-1 min-w-[140px]">
-            <span style={{ color: theme.textMuted }} className="text-[11px]">끝</span>
+            <span style={{ color: theme.textMuted }} className="text-[12px]">끝</span>
             <input
               type="range"
               min="1"
@@ -4429,7 +4505,7 @@ function GuitarScaleWorkspaceApp() {
             <Icon name={isBlockPlaying ? 'stop' : 'play'} className="w-3.5 h-3.5" />
             <span>{isBlockPlaying ? '정지' : '블럭 반복 재생'}</span>
             {!isCompact && (
-              <span className="font-mono text-[9.5px] opacity-75 ml-0.5 hidden sm:inline">Space</span>
+              <span className="font-mono text-[11px] opacity-75 ml-0.5 hidden sm:inline">Space</span>
             )}
           </button>
 
@@ -4446,7 +4522,7 @@ function GuitarScaleWorkspaceApp() {
               −
             </button>
             <span style={{ color: theme.text }} className="font-mono text-xs font-bold tabular-nums min-w-[54px] text-center">
-              {bpm} <span style={{ color: theme.textMuted }} className="text-[10px] font-normal">BPM</span>
+              {bpm} <span style={{ color: theme.textMuted }} className="text-[11px] font-normal">BPM</span>
             </span>
             <button
               type="button"
@@ -4462,7 +4538,7 @@ function GuitarScaleWorkspaceApp() {
             type="button"
             onClick={handleTapTempo}
             style={{ backgroundColor: theme.inset, color: theme.textSub }}
-            className="h-8 px-2 rounded-lg font-mono text-[10.5px] font-bold cursor-pointer"
+            className="h-8 px-2 rounded-lg font-mono text-[11.5px] font-bold cursor-pointer"
             title="탭 템포"
           >
             TAP
@@ -4478,7 +4554,7 @@ function GuitarScaleWorkspaceApp() {
                   backgroundColor: blockSubdivision === sub.id ? theme.surface : 'transparent',
                   color: blockSubdivision === sub.id ? theme.text : theme.textMuted
                 }}
-                className="px-2 h-7 rounded-md text-[11px] font-semibold cursor-pointer"
+                className="px-2 h-7 rounded-md text-[12px] font-semibold cursor-pointer"
               >
                 {sub.label}
               </button>
@@ -4495,7 +4571,7 @@ function GuitarScaleWorkspaceApp() {
                   backgroundColor: blockDirection === dir.id ? theme.surface : 'transparent',
                   color: blockDirection === dir.id ? theme.text : theme.textMuted
                 }}
-                className="px-2 h-7 rounded-md text-[11px] font-semibold cursor-pointer"
+                className="px-2 h-7 rounded-md text-[12px] font-semibold cursor-pointer"
                 title={dir.label}
               >
                 {isCompact ? dir.shortLabel : dir.label}
@@ -4511,7 +4587,7 @@ function GuitarScaleWorkspaceApp() {
               borderColor: blockWithClick ? theme.playBorder : theme.border,
               color: blockWithClick ? theme.play : theme.textMuted
             }}
-            className="h-8 px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
+            className="h-8 px-2.5 rounded-lg border text-[12px] font-semibold cursor-pointer"
           >
             박자 클릭
           </button>
@@ -4525,14 +4601,14 @@ function GuitarScaleWorkspaceApp() {
                 borderColor: blockIncludeOpen ? theme.goldBorder : theme.border,
                 color: blockIncludeOpen ? theme.goldText : theme.textMuted
               }}
-              className="h-8 px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
+              className="h-8 px-2.5 rounded-lg border text-[12px] font-semibold cursor-pointer"
             >
               개방현 포함
             </button>
           )}
         </div>
 
-        <div style={{ color: theme.textMuted }} className="text-[11px] font-mono tabular-nums ml-auto">
+        <div style={{ color: theme.textMuted }} className="text-[12px] font-mono tabular-nums ml-auto">
           {isBlockPlaying && playingBlockNote ? (
             <span style={{ color: theme.play }} className="font-bold flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full animate-pulse" style={{ backgroundColor: theme.play }} />
@@ -4565,7 +4641,7 @@ function GuitarScaleWorkspaceApp() {
           </h2>
           <span
             style={{ backgroundColor: theme.inset, color: theme.textMuted }}
-            className="font-mono text-[10.5px] px-1.5 py-0.5 rounded font-semibold"
+            className="font-mono text-[11.5px] px-1.5 py-0.5 rounded font-semibold"
           >
             {layers.length}/4
           </span>
@@ -4574,7 +4650,7 @@ function GuitarScaleWorkspaceApp() {
               type="button"
               onClick={handleClearSolo}
               style={{ backgroundColor: theme.goldSoft, borderColor: theme.goldBorder, color: theme.goldText }}
-              className="px-2 py-0.5 rounded border text-[10.5px] font-semibold cursor-pointer"
+              className="px-2 py-0.5 rounded border text-[11.5px] font-semibold cursor-pointer"
             >
               솔로 해제
             </button>
@@ -4597,14 +4673,14 @@ function GuitarScaleWorkspaceApp() {
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <span style={{ color: theme.textMuted }} className="text-[11px] mr-0.5">추천 조합</span>
+        <span style={{ color: theme.textMuted }} className="text-[12px] mr-0.5">추천 조합</span>
         {OVERLAY_RECIPES.map((rec) => (
           <button
             key={rec.name}
             type="button"
             onClick={() => handleApplyRecipe(rec)}
             style={{ backgroundColor: theme.inset, color: theme.textSub }}
-            className="px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer hover:opacity-80 transition"
+            className="px-2.5 py-1 rounded-md text-[12px] font-medium cursor-pointer hover:opacity-80 transition"
             title={rec.desc}
           >
             {rec.name}
@@ -4645,7 +4721,7 @@ function GuitarScaleWorkspaceApp() {
                     className="w-6 h-6 rounded-full cursor-pointer transition-transform hover:scale-105"
                     title={`레이어 색상 변경 (${lt.name})`}
                   />
-                  <span style={{ color: theme.textMuted }} className="font-mono text-[10.5px] font-bold w-4">
+                  <span style={{ color: theme.textMuted }} className="font-mono text-[11.5px] font-bold w-4">
                     L{idx + 1}
                   </span>
 
@@ -4719,7 +4795,7 @@ function GuitarScaleWorkspaceApp() {
                       borderColor: isPlayingThis ? theme.danger : theme.playBorder,
                       color: isPlayingThis ? '#FFFFFF' : theme.play
                     }}
-                    className="h-8 px-2.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                    className="h-8 px-2.5 rounded-lg border text-[12px] font-semibold flex items-center gap-1 cursor-pointer"
                     title="스케일 상·하행 미리듣기"
                   >
                     <Icon name={isPlayingThis ? 'stop' : 'play'} className="w-3 h-3" />
@@ -4734,7 +4810,7 @@ function GuitarScaleWorkspaceApp() {
                       borderColor: layer.solo ? theme.goldBorder : 'transparent',
                       color: layer.solo ? theme.goldText : theme.textSub
                     }}
-                    className="w-8 h-8 rounded-lg border font-mono text-[11px] font-bold cursor-pointer"
+                    className="w-8 h-8 rounded-lg border font-mono text-[12px] font-bold cursor-pointer"
                     title="솔로 보기 (S)"
                   >
                     S
@@ -4791,10 +4867,11 @@ function GuitarScaleWorkspaceApp() {
                           ? theme.text
                           : theme.textSub
                       }}
-                      className="border rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold inline-flex items-baseline gap-0.5 transition-colors"
+                      className="border rounded px-1.5 py-0.5 font-mono text-[11.5px] font-semibold inline-flex items-baseline gap-0.5 transition-colors"
                     >
                       <span>{getNoteName(pc, useFlats)}</span>
-                      <span className="text-[9px] opacity-65">{getScaleIntervalDisplay(layer.scaleId, iv)}</span>
+                      <span aria-hidden="true" className="opacity-35">·</span>
+                      <span className="text-[11px] opacity-75">{getScaleIntervalDisplay(layer.scaleId, iv)}</span>
                     </span>
                   );
                 })}
@@ -4824,7 +4901,7 @@ function GuitarScaleWorkspaceApp() {
             공통음 &amp; 이론 분석
           </h2>
         </div>
-        <span style={{ color: theme.textMuted }} className="text-[11px] font-mono">
+        <span style={{ color: theme.textMuted }} className="text-[12px] font-mono">
           활성 {visibleLayers.length}개
         </span>
       </div>
@@ -4852,7 +4929,7 @@ function GuitarScaleWorkspaceApp() {
                     backgroundColor: overlayFilter === f.id ? theme.accentSoft : 'transparent',
                     color: overlayFilter === f.id ? theme.accent : theme.textMuted
                   }}
-                  className="px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer"
+                  className="px-1.5 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
                 >
                   {f.label}
                 </button>
@@ -4907,11 +4984,11 @@ function GuitarScaleWorkspaceApp() {
                       {getNoteName(layer.root, useFlats)} {sc.name}
                     </span>
                   </div>
-                  <span style={{ color: theme.textMuted }} className="font-mono text-[10.5px] shrink-0">
+                  <span style={{ color: theme.textMuted }} className="font-mono text-[11.5px] shrink-0">
                     {sc.intervals.length}음
                   </span>
                 </div>
-                <div className="flex flex-wrap gap-1.5 font-mono text-[11px]">
+                <div className="flex flex-wrap gap-1.5 font-mono text-[12px]">
                   {sc.intervals.map((iv) => (
                     <span
                       key={iv}
@@ -4921,14 +4998,15 @@ function GuitarScaleWorkspaceApp() {
                       }}
                     >
                       {getNoteName((layer.root + iv) % 12, useFlats)}
-                      <span style={{ color: theme.textMuted }} className="text-[9.5px] ml-0.5">
+                      <span aria-hidden="true" style={{ opacity: 0.4 }} className="mx-0.5">·</span>
+                      <span style={{ color: theme.textMuted }} className="text-[11px]">
                         {getScaleIntervalDisplay(layer.scaleId, iv)}
                       </span>
                     </span>
                   ))}
                 </div>
                 {uniquePcs.length > 0 && (
-                  <div style={{ color: theme.textMuted }} className="text-[11px]">
+                  <div style={{ color: theme.textMuted }} className="text-[12px]">
                     고유 색채음:{' '}
                     <span style={{ color: theme.text }} className="font-mono font-semibold">
                       {uniquePcs.map((pc) => getNoteName(pc, useFlats)).join(' · ')}
@@ -4976,7 +5054,7 @@ function GuitarScaleWorkspaceApp() {
                   backgroundColor: isMetroPlaying ? theme.playSoft : theme.inset,
                   color: isMetroPlaying ? theme.play : theme.textSub
                 }}
-                className="px-2 h-7 rounded-md font-mono text-[10.5px] font-bold flex items-center gap-1 cursor-pointer"
+                className="px-2 h-7 rounded-md font-mono text-[11.5px] font-bold flex items-center gap-1 cursor-pointer"
               >
                 <span
                   className="w-1.5 h-1.5 rounded-full"
@@ -4996,7 +5074,7 @@ function GuitarScaleWorkspaceApp() {
                   backgroundColor: mobileTab === 'theory' ? theme.activePillBg : theme.inset,
                   color: mobileTab === 'theory' ? theme.activePillText : theme.textSub
                 }}
-                className="px-2 h-7 rounded-md text-[10.5px] font-semibold cursor-pointer"
+                className="px-2 h-7 rounded-md text-[11.5px] font-semibold cursor-pointer"
               >
                 이론
               </button>
@@ -5008,7 +5086,7 @@ function GuitarScaleWorkspaceApp() {
                   backgroundColor: mobileTab === 'guide' ? theme.activePillBg : theme.inset,
                   color: mobileTab === 'guide' ? theme.activePillText : theme.textSub
                 }}
-                className="px-2 h-7 rounded-md text-[10.5px] font-semibold cursor-pointer"
+                className="px-2 h-7 rounded-md text-[11.5px] font-semibold cursor-pointer"
               >
                 가이드
               </button>
@@ -5045,7 +5123,7 @@ function GuitarScaleWorkspaceApp() {
                     backgroundColor: instrument === inst.id ? theme.surface : 'transparent',
                     color: instrument === inst.id ? theme.text : theme.textMuted
                   }}
-                  className="flex-1 py-1 rounded-md text-[11px] font-semibold cursor-pointer"
+                  className="flex-1 py-1 rounded-md text-[12px] font-semibold cursor-pointer"
                 >
                   {inst.label}
                 </button>
@@ -5070,7 +5148,7 @@ function GuitarScaleWorkspaceApp() {
                       borderColor: useFlats ? theme.goldBorder : theme.border,
                       color: useFlats ? theme.goldText : theme.text
                     }}
-                    className="shrink-0 px-2 py-1 rounded-md border font-mono text-[10.5px] font-bold cursor-pointer"
+                    className="shrink-0 px-2 py-1 rounded-md border font-mono text-[11.5px] font-bold cursor-pointer"
                   >
                     {useFlats ? '♭' : '♯'}
                   </button>
@@ -5089,7 +5167,7 @@ function GuitarScaleWorkspaceApp() {
                           backgroundColor: labelMode === m.id ? theme.surface : 'transparent',
                           color: labelMode === m.id ? theme.text : theme.textMuted
                         }}
-                        className="px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer"
+                        className="px-2 py-1 rounded text-[11.5px] font-semibold cursor-pointer"
                       >
                         {m.label}
                       </button>
@@ -5110,7 +5188,7 @@ function GuitarScaleWorkspaceApp() {
                           backgroundColor: overlayFilter === f.id ? theme.accentSoft : 'transparent',
                           color: overlayFilter === f.id ? theme.accent : theme.textMuted
                         }}
-                        className="px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer"
+                        className="px-2 py-1 rounded text-[11.5px] font-semibold cursor-pointer"
                       >
                         {f.label}
                       </button>
@@ -5124,7 +5202,7 @@ function GuitarScaleWorkspaceApp() {
                       backgroundColor: highlightRoot ? theme.accentSoft : theme.inset,
                       color: highlightRoot ? theme.accent : theme.textMuted
                     }}
-                    className="shrink-0 px-2 py-1 rounded-md text-[10.5px] font-bold cursor-pointer"
+                    className="shrink-0 px-2 py-1 rounded-md text-[11.5px] font-bold cursor-pointer"
                   >
                     R
                   </button>
@@ -5136,13 +5214,13 @@ function GuitarScaleWorkspaceApp() {
                       backgroundColor: leftHanded ? theme.activePillBg : theme.inset,
                       color: leftHanded ? theme.activePillText : theme.textMuted
                     }}
-                    className="shrink-0 px-2 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer"
+                    className="shrink-0 px-2 py-1 rounded-md text-[11.5px] font-semibold cursor-pointer"
                   >
                     왼손
                   </button>
                 </div>
 
-                <div className="flex items-center gap-1.5 overflow-x-auto text-[10.5px]">
+                <div className="flex items-center gap-1.5 overflow-x-auto text-[11.5px]">
                   {visibleLayers.length === 0 ? (
                     <span style={{ color: theme.textMuted }}>표시 중인 스케일 없음 — 하단 '스케일' 탭에서 확인</span>
                   ) : (
@@ -5231,7 +5309,7 @@ function GuitarScaleWorkspaceApp() {
                   {lastNoteMeta.noteLabel}
                 </span>
                 <span style={{ color: theme.text }} className="text-xs font-semibold truncate">{lastNoteMeta.shortPos}</span>
-                <span style={{ color: theme.textMuted }} className="font-mono text-[11px] truncate">{lastNoteMeta.intervalText}</span>
+                <span style={{ color: theme.textMuted }} className="font-mono text-[12px] truncate">{lastNoteMeta.intervalText}</span>
               </div>
               <button
                 type="button"
@@ -5243,14 +5321,14 @@ function GuitarScaleWorkspaceApp() {
                   backgroundColor: offscreenDir ? theme.accent : theme.inset,
                   color: offscreenDir ? '#FFFFFF' : theme.text
                 }}
-                className="px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+                className="px-2.5 py-1 rounded-md text-[12px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <Icon name="crosshair" className="w-3 h-3" />
                 <span>{offscreenDir === 'left' ? '← 이동' : offscreenDir === 'right' ? '이동 →' : '위치'}</span>
               </button>
             </>
           ) : (
-            <span style={{ color: theme.textMuted }} className="text-[11px]">
+            <span style={{ color: theme.textMuted }} className="text-[12px]">
               지판의 음을 누르면 위치와 도수가 표시됩니다
             </span>
           )}
@@ -5277,7 +5355,7 @@ function GuitarScaleWorkspaceApp() {
                   color: active ? theme.accent : theme.textMuted,
                   borderTopColor: active ? theme.accent : 'transparent'
                 }}
-                className="flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold border-t-2 cursor-pointer transition"
+                className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold border-t-2 cursor-pointer transition"
               >
                 <Icon name={tab.icon} className="w-4 h-4" />
                 <span>{tab.label}</span>
@@ -5309,10 +5387,10 @@ function GuitarScaleWorkspaceApp() {
     >
       <header
         style={{ backgroundColor: theme.surface, borderColor: theme.border }}
-        className="sticky top-0 z-40 border-b px-6"
+        className="sticky top-0 z-40 border-b px-4 lg:px-6"
       >
-        <div className="max-w-[1440px] mx-auto h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-7 h-full">
+        <div className="max-w-[1440px] mx-auto min-h-[56px] flex flex-wrap items-center justify-between gap-x-4">
+          <div className="flex items-center gap-4 lg:gap-7 h-14">
             <button
               type="button"
               onClick={() => setDesktopPage('workspace')}
@@ -5326,7 +5404,7 @@ function GuitarScaleWorkspaceApp() {
               </span>
             </button>
 
-            <nav className="flex items-center gap-5 h-full">
+            <nav className="flex items-center gap-3.5 lg:gap-5 h-full">
               {[
                 { id: 'workspace', label: '지판' },
                 { id: 'tutorial', label: '테크닉' },
@@ -5343,7 +5421,7 @@ function GuitarScaleWorkspaceApp() {
                       color: active ? theme.text : theme.textMuted,
                       borderBottomColor: active ? theme.accent : 'transparent'
                     }}
-                    className={`h-full px-0.5 text-[13px] border-b-2 cursor-pointer transition ${
+                    className={`h-full px-0.5 text-[13px] whitespace-nowrap border-b-2 cursor-pointer transition ${
                       active ? 'font-bold' : 'font-medium hover:opacity-80'
                     }`}
                   >
@@ -5354,7 +5432,7 @@ function GuitarScaleWorkspaceApp() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center justify-end gap-2 lg:gap-2.5 py-2 lg:py-0">
             <div style={{ backgroundColor: theme.inset }} className="inline-flex rounded-lg p-0.5">
               {Object.values(INSTRUMENTS).map((inst) => (
                 <button
@@ -5365,7 +5443,7 @@ function GuitarScaleWorkspaceApp() {
                     backgroundColor: instrument === inst.id ? theme.surface : 'transparent',
                     color: instrument === inst.id ? theme.text : theme.textMuted
                   }}
-                  className="px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition"
+                  className="px-2 lg:px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition whitespace-nowrap"
                 >
                   {inst.label}
                 </button>
@@ -5380,7 +5458,7 @@ function GuitarScaleWorkspaceApp() {
                 borderColor: isMetroPlaying ? theme.playBorder : 'transparent',
                 color: isMetroPlaying ? theme.play : theme.textSub
               }}
-              className="h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
               title="독립 메트로놈 시작/정지"
             >
               <span
@@ -5417,7 +5495,7 @@ function GuitarScaleWorkspaceApp() {
         </div>
       </header>
 
-      <main className="max-w-[1440px] mx-auto px-6 py-5 space-y-4">
+      <main className="max-w-[1440px] mx-auto px-4 lg:px-6 py-5 space-y-4">
         {desktopPage === 'workspace' ? (
           <>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
@@ -5447,7 +5525,7 @@ function GuitarScaleWorkspaceApp() {
                 {positionBox.enabled && (
                   <span
                     style={{ backgroundColor: theme.accentSoft, borderColor: theme.accentBorder, color: theme.accent }}
-                    className="border rounded-full px-2.5 py-1 font-mono text-[11px] font-bold"
+                    className="border rounded-full px-2.5 py-1 font-mono text-[12px] font-bold"
                   >
                     BOX {activeBoxMin}–{activeBoxMax}F
                   </span>

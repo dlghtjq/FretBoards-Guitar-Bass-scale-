@@ -1,6 +1,7 @@
 /* FretBoards - app.jsx에서 Babel(preset-react, classic)로 컴파일된 파일입니다. 수정은 app.jsx에서 하고 다시 빌드하세요 (README 참고). */
 (function () {
 "use strict";
+function _extends() { return _extends = Object.assign ? Object.assign.bind() : function (n) { for (var e = 1; e < arguments.length; e++) { var t = arguments[e]; for (var r in t) ({}).hasOwnProperty.call(t, r) && (n[r] = t[r]); } return n; }, _extends.apply(null, arguments); }
 const {
   useState,
   useEffect,
@@ -27,7 +28,7 @@ const UI_THEMES = {
     borderStrong: '#C8C0B2',
     text: '#1E1B18',
     textSub: '#57514A',
-    textMuted: '#867E74',
+    textMuted: '#6E675F',
     accent: '#BA4B2B',
     accentSoft: 'rgba(186, 75, 43, 0.11)',
     accentBorder: 'rgba(186, 75, 43, 0.38)',
@@ -56,7 +57,7 @@ const UI_THEMES = {
     borderStrong: '#47433D',
     text: '#ECE8E1',
     textSub: '#ABA49B',
-    textMuted: '#787169',
+    textMuted: '#968F86',
     accent: '#D46A45',
     accentSoft: 'rgba(212, 106, 69, 0.16)',
     accentBorder: 'rgba(212, 106, 69, 0.45)',
@@ -190,6 +191,21 @@ const FLAT_NOTES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 
 const INTERVAL_NAMES = ['R', 'b2', '2', 'b3', '3', '4', 'b5', '5', 'b6', '6', 'b7', '7'];
 const SINGLE_DOT_FRETS = [3, 5, 7, 9, 15, 17, 19, 21];
 const DOUBLE_DOT_FRETS = [12, 24];
+// 인레이 세로 위치(%): 줄 위가 아니라 줄과 줄 사이에 오도록 줄 수별로 지정
+const INLAY_POSITIONS = {
+  4: {
+    single: 50,
+    double: [25, 75]
+  },
+  5: {
+    single: 40,
+    double: [20, 80]
+  },
+  6: {
+    single: 50,
+    double: [33.33, 66.67]
+  }
+};
 const BEAT_SUBDIVISIONS = [{
   id: '4bit',
   label: '4분',
@@ -1210,6 +1226,12 @@ function detectIsMobileDevice() {
   return (isPhoneUa || isUadMobile) && window.innerWidth < 1024 || isCoarseSmall || window.innerWidth < 768;
 }
 
+// 지판 기본 배치: 휴대폰·태블릿처럼 24프렛이 한 화면에 다 들어가지 않는 폭에서는 2단(12+12)
+function getPreferredBoardLayout() {
+  if (typeof window === 'undefined') return 'scroll';
+  return detectIsMobileDevice() || window.innerWidth < 1200 ? 'split' : 'scroll';
+}
+
 // 순수 Web Audio API 사운드 엔진 (외부 음원 URL 없음)
 class StudioAudioEngine {
   constructor() {
@@ -1316,10 +1338,9 @@ function Icon({
   };
   switch (name) {
     case 'neckMark':
-      return /*#__PURE__*/React.createElement("svg", {
-        ...props,
+      return /*#__PURE__*/React.createElement("svg", _extends({}, props, {
         strokeWidth: 1.6
-      }, /*#__PURE__*/React.createElement("rect", {
+      }), /*#__PURE__*/React.createElement("rect", {
         x: "3",
         y: "6",
         width: "18",
@@ -1364,19 +1385,17 @@ function Icon({
         stroke: "none"
       }));
     case 'play':
-      return /*#__PURE__*/React.createElement("svg", {
-        ...props,
+      return /*#__PURE__*/React.createElement("svg", _extends({}, props, {
         fill: "currentColor",
         stroke: "none"
-      }, /*#__PURE__*/React.createElement("polygon", {
+      }), /*#__PURE__*/React.createElement("polygon", {
         points: "7 4.5 19.5 12 7 19.5 7 4.5"
       }));
     case 'stop':
-      return /*#__PURE__*/React.createElement("svg", {
-        ...props,
+      return /*#__PURE__*/React.createElement("svg", _extends({}, props, {
         fill: "currentColor",
         stroke: "none"
-      }, /*#__PURE__*/React.createElement("rect", {
+      }), /*#__PURE__*/React.createElement("rect", {
         x: "6.5",
         y: "6.5",
         width: "11",
@@ -1670,7 +1689,7 @@ class WorkspaceErrorBoundary extends React.Component {
         className: "max-w-md w-full bg-white border border-[#DFD9CE] rounded-xl p-6 text-center space-y-4"
       }, /*#__PURE__*/React.createElement("h2", {
         className: "text-base font-bold text-[#A63A3A]"
-      }, "화면을 불러오는 중 문제가 발생했습니다"), /*#__PURE__*/React.createElement("p", {
+      }, "\uD654\uBA74\uC744 \uBD88\uB7EC\uC624\uB294 \uC911 \uBB38\uC81C\uAC00 \uBC1C\uC0DD\uD588\uC2B5\uB2C8\uB2E4"), /*#__PURE__*/React.createElement("p", {
         className: "text-xs text-[#57514A]"
       }, this.state.message), /*#__PURE__*/React.createElement("button", {
         type: "button",
@@ -1679,7 +1698,7 @@ class WorkspaceErrorBoundary extends React.Component {
           message: ''
         }),
         className: "px-4 py-2 rounded-lg bg-[#1E1B18] text-white text-xs font-semibold cursor-pointer"
-      }, "다시 시도")));
+      }, "\uB2E4\uC2DC \uC2DC\uB3C4")));
     }
     return this.props.children;
   }
@@ -1747,7 +1766,7 @@ function CleanSectionDropdown({
       color: theme.textMuted,
       backgroundColor: theme.inset
     },
-    className: "hidden sm:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded shrink-0"
+    className: "hidden sm:inline-block font-mono text-[11px] px-1.5 py-0.5 rounded shrink-0"
   }, currentItem.badge)), /*#__PURE__*/React.createElement(Icon, {
     name: "chevronDown",
     className: `w-4 h-4 shrink-0 transition-transform ${open ? 'rotate-180' : ''}`
@@ -1785,12 +1804,12 @@ function CleanSectionDropdown({
       style: {
         color: theme.textMuted
       },
-      className: "font-mono text-[10px]"
+      className: "font-mono text-[11px]"
     }, item.badge)), item.desc && /*#__PURE__*/React.createElement("p", {
       style: {
         color: theme.textMuted
       },
-      className: "text-[10.5px] leading-snug mt-0.5"
+      className: "text-[11.5px] leading-snug mt-0.5"
     }, item.desc)), selected && /*#__PURE__*/React.createElement("span", {
       style: {
         color: theme.accent
@@ -1812,7 +1831,7 @@ function CleanSectionDropdown({
       color: theme.text
     },
     className: `border rounded-lg flex items-center justify-center disabled:opacity-30 cursor-pointer transition ${compact ? 'w-8 h-[34px]' : 'w-8 h-[38px]'}`,
-    title: "이전"
+    title: "\uC774\uC804"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "chevronLeft",
     className: "w-4 h-4"
@@ -1826,7 +1845,7 @@ function CleanSectionDropdown({
       color: theme.text
     },
     className: `border rounded-lg flex items-center justify-center disabled:opacity-30 cursor-pointer transition ${compact ? 'w-8 h-[34px]' : 'w-8 h-[38px]'}`,
-    title: "다음"
+    title: "\uB2E4\uC74C"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "chevronRight",
     className: "w-4 h-4"
@@ -1863,6 +1882,12 @@ function FretboardView({
 }) {
   const isBass = INSTRUMENTS[instrument].isBass;
   const wood = WOOD_THEMES[woodFinish] || WOOD_THEMES.rosewood;
+  // 화면 낭독기용 음 설명 (예: "3번 줄 5프렛 C · R")
+  const describeNote = (sIdx, fret, midi, matched) => {
+    const pos = fret === 0 ? '개방현' : `${fret}프렛`;
+    const degrees = matched && matched.length ? [...new Set(matched.map(m => m.info.intervalLabel))].join('/') : '';
+    return `${sIdx + 1}번 줄 ${pos} ${getMidiNoteLabel(midi, useFlats)}${degrees ? ` · ${degrees}` : ''}`;
+  };
   const boxMin = Math.min(positionBox.start, positionBox.end);
   const boxMax = Math.max(positionBox.start, positionBox.end);
   const evaluateNote = useCallback(pc => {
@@ -1972,7 +1997,7 @@ function FretboardView({
       style: {
         color: wood.stripText
       },
-      className: "text-[9.5px] font-mono w-2.5 text-right opacity-70"
+      className: "text-[11px] font-mono w-2.5 text-right opacity-70"
     }, sIdx + 1), /*#__PURE__*/React.createElement("select", {
       value: stringMidi[sIdx],
       onChange: e => onChangeStringMidi(sIdx, Number(e.target.value)),
@@ -1982,7 +2007,7 @@ function FretboardView({
         backgroundColor: 'transparent',
         borderColor: wood.stripBorder
       },
-      className: `border rounded text-center font-mono font-bold focus:outline-none cursor-pointer ${compactMode ? 'w-10 py-0.5 text-[9px]' : 'w-12 py-0.5 text-[10.5px]'}`
+      className: `border rounded text-center font-mono font-bold focus:outline-none cursor-pointer ${compactMode ? 'w-10 py-0.5 text-[10px]' : 'w-12 py-0.5 text-[11.5px]'}`
     }, buildTuningOptions())));
     const renderNutCell = sIdx => {
       const openMidi = stringMidi[sIdx];
@@ -2017,6 +2042,8 @@ function FretboardView({
           "data-fret-btn": "0",
           "data-str-idx": sIdx,
           title: `${sIdx + 1}번줄 개방현 (${getMidiNoteLabel(openMidi, useFlats)})`,
+          "aria-label": describeNote(sIdx, 0, openMidi, matched),
+          "aria-pressed": Boolean(isSelected),
           onClick: () => onSelectNote(sIdx, 0, openMidi, true),
           style: {
             ...badge.style,
@@ -2024,20 +2051,22 @@ function FretboardView({
             outline: isSelected ? `2px solid ${theme.accent}` : isSamePcSibling ? `1.5px dashed ${wood.rootStroke}` : 'none',
             outlineOffset: isSelected ? '2px' : '1px'
           },
-          className: `relative ${badge.shapeClass} ${badge.sizeClass} ${isDimmed ? 'opacity-30' : ''} ${isBlockPlaying ? 'scale-[1.15]' : isSelected ? 'scale-105' : ''} font-mono font-bold flex items-center justify-center cursor-pointer transition-transform active:scale-95 leading-none`
+          className: `fb-hit relative ${badge.shapeClass} ${badge.sizeClass} ${isDimmed ? 'opacity-30' : ''} ${isBlockPlaying ? 'scale-[1.15]' : isSelected ? 'scale-105' : ''} font-mono font-bold flex items-center justify-center cursor-pointer transition-transform active:scale-95 leading-none`
         }, labelMode === 'dots' ? '' : badge.label);
       })() : /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-fret-btn": "0",
         "data-str-idx": sIdx,
         title: `${sIdx + 1}번줄 개방현 (${getMidiNoteLabel(openMidi, useFlats)})`,
+        "aria-label": describeNote(sIdx, 0, openMidi, null),
+        "aria-pressed": Boolean(isSelected),
         onClick: () => onSelectNote(sIdx, 0, openMidi, true),
         style: {
           zIndex: 26,
           backgroundColor: isSelected ? theme.accent : wood.openGhostBg,
           color: isSelected ? '#FFFFFF' : wood.openGhostText
         },
-        className: `relative rounded-full font-mono font-bold flex items-center justify-center cursor-pointer transition ${compactMode ? 'w-3.5 h-3.5 text-[7.5px]' : 'w-4 h-4 text-[8.5px]'} ${isSelected ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`
+        className: `fb-hit relative rounded-full font-mono font-bold flex items-center justify-center cursor-pointer transition ${compactMode ? 'w-3.5 h-3.5 text-[7.5px]' : 'w-4 h-4 text-[8.5px]'} ${isSelected ? 'opacity-100' : 'opacity-50 hover:opacity-100'}`
       }, "O"));
     };
     const renderNumberRow = isTop => /*#__PURE__*/React.createElement("div", {
@@ -2048,7 +2077,7 @@ function FretboardView({
         borderTop: isTop ? 'none' : `1px solid ${wood.stripBorder}`
       }
     }, includeHeadstock && !leftHanded && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-      className: `text-center font-mono text-[9.5px] font-semibold py-1.5 shrink-0 ${isScroll ? 'sticky left-0' : ''}`,
+      className: `text-center font-mono text-[10.5px] font-semibold py-1.5 shrink-0 ${isScroll ? 'sticky left-0' : ''}`,
       style: {
         width: `${headWidth}px`,
         minWidth: `${headWidth}px`,
@@ -2089,7 +2118,7 @@ function FretboardView({
           borderTop: !isTop && inBox ? `2px solid ${wood.boxLine}` : 'none',
           fontWeight: inBox || isDouble || isSingle ? 700 : 500
         },
-        className: `flex-1 min-w-0 text-center font-mono tabular-nums py-1.5 transition-colors ${compactMode ? 'text-[9px]' : 'text-[10.5px]'}`
+        className: `flex-1 min-w-0 text-center font-mono tabular-nums py-1.5 transition-colors ${compactMode ? 'text-[10px]' : 'text-[12px]'}`
       }, fret);
     })), includeHeadstock && leftHanded && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
       className: "text-center font-mono text-[8.5px] font-bold py-1.5 shrink-0",
@@ -2099,7 +2128,7 @@ function FretboardView({
         color: wood.stripAccent
       }
     }, isTop ? 'N' : ''), /*#__PURE__*/React.createElement("div", {
-      className: `text-center font-mono text-[9.5px] font-semibold py-1.5 shrink-0 ${isScroll ? 'sticky right-0' : ''}`,
+      className: `text-center font-mono text-[10.5px] font-semibold py-1.5 shrink-0 ${isScroll ? 'sticky right-0' : ''}`,
       style: {
         width: `${headWidth}px`,
         minWidth: `${headWidth}px`,
@@ -2133,6 +2162,7 @@ function FretboardView({
     }), /*#__PURE__*/React.createElement("div", {
       className: "flex flex-1 min-w-0"
     }, frets.map(fret => {
+      const inlay = INLAY_POSITIONS[stringMidi.length] || INLAY_POSITIONS[6];
       const isSingle = SINGLE_DOT_FRETS.includes(fret);
       const isDouble = DOUBLE_DOT_FRETS.includes(fret);
       const inBox = positionBox.enabled && fret >= boxMin && fret <= boxMax;
@@ -2144,20 +2174,23 @@ function FretboardView({
           backgroundColor: isPulsed ? 'rgba(186, 75, 43, 0.16)' : inBox ? wood.boxWash : 'transparent'
         }
       }, isSingle && /*#__PURE__*/React.createElement("div", {
-        className: "w-2.5 h-2.5 rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
+        className: "w-2.5 h-2.5 rounded-full absolute left-1/2 -translate-x-1/2 -translate-y-1/2",
         style: {
+          top: `${inlay.single}%`,
           backgroundColor: wood.inlayBg,
           border: `1px solid ${wood.inlayBorder}`
         }
       }), isDouble && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
-        className: "w-2.5 h-2.5 rounded-full absolute left-1/2 top-[26%] -translate-x-1/2 -translate-y-1/2",
+        className: "w-2.5 h-2.5 rounded-full absolute left-1/2 -translate-x-1/2 -translate-y-1/2",
         style: {
+          top: `${inlay.double[0]}%`,
           backgroundColor: wood.doubleInlayBg,
           border: `1px solid ${wood.doubleInlayBorder}`
         }
       }), /*#__PURE__*/React.createElement("div", {
-        className: "w-2.5 h-2.5 rounded-full absolute left-1/2 top-[74%] -translate-x-1/2 -translate-y-1/2",
+        className: "w-2.5 h-2.5 rounded-full absolute left-1/2 -translate-x-1/2 -translate-y-1/2",
         style: {
+          top: `${inlay.double[1]}%`,
           backgroundColor: wood.doubleInlayBg,
           border: `1px solid ${wood.doubleInlayBorder}`
         }
@@ -2177,7 +2210,7 @@ function FretboardView({
           height: `${rowHeight}px`
         }
       }, includeHeadstock && !leftHanded && /*#__PURE__*/React.createElement(React.Fragment, null, renderHeadstockCell(sIdx), renderNutCell(sIdx)), !includeHeadstock && /*#__PURE__*/React.createElement("div", {
-        className: "flex items-center justify-center font-mono text-[9.5px] font-semibold shrink-0",
+        className: "flex items-center justify-center font-mono text-[10.5px] font-semibold shrink-0",
         style: {
           width: `${headWidth + nutSpacerW}px`,
           minWidth: `${headWidth + nutSpacerW}px`,
@@ -2186,7 +2219,7 @@ function FretboardView({
           color: wood.stripText,
           zIndex: 24
         }
-      }, sIdx + 1, " · ", getMidiNoteLabel(openMidi, useFlats)), /*#__PURE__*/React.createElement("div", {
+      }, sIdx + 1, " \xB7 ", getMidiNoteLabel(openMidi, useFlats)), /*#__PURE__*/React.createElement("div", {
         className: "relative flex flex-1 min-w-0"
       }, /*#__PURE__*/React.createElement("div", {
         className: "w-full absolute left-0 top-1/2 -translate-y-1/2 pointer-events-none",
@@ -2224,25 +2257,29 @@ function FretboardView({
             type: "button",
             "data-fret-btn": fret,
             "data-str-idx": sIdx,
+            "aria-label": describeNote(sIdx, fret, midi, matched),
+            "aria-pressed": Boolean(isSelected),
             onClick: () => onSelectNote(sIdx, fret, midi, false),
             style: {
               ...badge.style,
               outline: isSelected ? `2px solid ${theme.accent}` : isSamePcSibling ? `1.5px dashed ${wood.rootStroke}` : 'none',
               outlineOffset: isSelected ? '2px' : '1px'
             },
-            className: `relative ${badge.shapeClass} ${badge.sizeClass} ${isDimmed ? 'opacity-25' : ''} ${isBlockPlaying ? 'scale-[1.15]' : isSelected ? 'scale-105' : ''} font-mono font-bold flex items-center justify-center cursor-pointer transition-transform active:scale-95 leading-none`
+            className: `fb-hit relative ${badge.shapeClass} ${badge.sizeClass} ${isDimmed ? 'opacity-25' : ''} ${isBlockPlaying ? 'scale-[1.15]' : isSelected ? 'scale-105' : ''} font-mono font-bold flex items-center justify-center cursor-pointer transition-transform active:scale-95 leading-none`
           }, labelMode === 'dots' ? '' : badge.label);
         })() : /*#__PURE__*/React.createElement("button", {
           type: "button",
           "data-fret-btn": fret,
           "data-str-idx": sIdx,
+          "aria-label": describeNote(sIdx, fret, midi, null),
+          "aria-pressed": Boolean(isSelected),
           onClick: () => onSelectNote(sIdx, fret, midi, false),
           style: {
             zIndex: 18,
             backgroundColor: isSelected ? theme.accent : wood.id === 'maple' ? 'rgba(30,27,24,0.75)' : 'rgba(244,239,230,0.92)',
             color: isSelected ? '#FFFFFF' : wood.id === 'maple' ? '#FAF8F4' : '#1E1B18'
           },
-          className: `relative rounded-full font-mono font-bold flex items-center justify-center cursor-pointer transition ${compactMode ? 'w-4 h-4 text-[7.5px]' : 'w-6 h-6 text-[9.5px]'} ${isSelected ? 'opacity-100' : 'opacity-0 hover:opacity-85'}`
+          className: `fb-hit relative rounded-full font-mono font-bold flex items-center justify-center cursor-pointer transition ${compactMode ? 'w-4 h-4 text-[7.5px]' : 'w-6 h-6 text-[9.5px]'} ${isSelected ? 'opacity-100' : 'opacity-0 hover:opacity-85'}`
         }, getNoteName(pc, useFlats)));
       })), includeHeadstock && leftHanded && /*#__PURE__*/React.createElement(React.Fragment, null, renderNutCell(sIdx), renderHeadstockCell(sIdx)));
     })), renderNumberRow(false));
@@ -2331,14 +2368,14 @@ function TechniqueTutorialPage({
       color: theme.text
     },
     className: "text-base font-bold tracking-tight"
-  }, "테크닉 연습 가이드"), /*#__PURE__*/React.createElement("p", {
+  }, "\uD14C\uD06C\uB2C9 \uC5F0\uC2B5 \uAC00\uC774\uB4DC"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: theme.textSub
     },
     className: "text-xs mt-0.5"
-  }, "기본기 패턴을 듣고 지판에 바로 적용해 연습해 보세요. 현재 템포 ", /*#__PURE__*/React.createElement("strong", {
+  }, "\uAE30\uBCF8\uAE30 \uD328\uD134\uC744 \uB4E3\uACE0 \uC9C0\uD310\uC5D0 \uBC14\uB85C \uC801\uC6A9\uD574 \uC5F0\uC2B5\uD574 \uBCF4\uC138\uC694. \uD604\uC7AC \uD15C\uD3EC ", /*#__PURE__*/React.createElement("strong", {
     className: "font-mono"
-  }, bpm, " BPM"), " · 완료 ", /*#__PURE__*/React.createElement("strong", {
+  }, bpm, " BPM"), " \xB7 \uC644\uB8CC ", /*#__PURE__*/React.createElement("strong", {
     className: "font-mono"
   }, completedIds.length, "/", TUTORIALS.length))), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2388,10 +2425,10 @@ function TechniqueTutorialPage({
       style: {
         color: theme.textMuted
       },
-      className: "flex flex-wrap items-center gap-2 text-[11px] font-medium"
-    }, /*#__PURE__*/React.createElement("span", null, tut.target === 'bass' ? '베이스' : tut.target === 'guitar' ? '기타' : '기타 · 베이스'), /*#__PURE__*/React.createElement("span", null, "·"), /*#__PURE__*/React.createElement("span", null, tut.level), /*#__PURE__*/React.createElement("span", null, "·"), /*#__PURE__*/React.createElement("span", {
+      className: "flex flex-wrap items-center gap-2 text-[12px] font-medium"
+    }, /*#__PURE__*/React.createElement("span", null, tut.target === 'bass' ? '베이스' : tut.target === 'guitar' ? '기타' : '기타 · 베이스'), /*#__PURE__*/React.createElement("span", null, "\xB7"), /*#__PURE__*/React.createElement("span", null, tut.level), /*#__PURE__*/React.createElement("span", null, "\xB7"), /*#__PURE__*/React.createElement("span", {
       className: "font-mono"
-    }, "권장 ", tut.bpm, " BPM")), /*#__PURE__*/React.createElement("h3", {
+    }, "\uAD8C\uC7A5 ", tut.bpm, " BPM")), /*#__PURE__*/React.createElement("h3", {
       style: {
         color: theme.text
       },
@@ -2403,7 +2440,7 @@ function TechniqueTutorialPage({
         backgroundColor: isDone ? theme.play : theme.inset,
         color: isDone ? '#FFFFFF' : theme.textSub
       },
-      className: "shrink-0 px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 cursor-pointer transition"
+      className: "shrink-0 px-2.5 py-1 rounded-md text-[12px] font-semibold flex items-center gap-1 cursor-pointer transition"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "check",
       className: "w-3.5 h-3.5"
@@ -2418,7 +2455,7 @@ function TechniqueTutorialPage({
         borderColor: theme.border,
         color: theme.text
       },
-      className: "border rounded-lg px-3.5 py-2.5 text-[11.5px] font-mono overflow-x-auto leading-relaxed"
+      className: "border rounded-lg px-3.5 py-2.5 text-[12px] font-mono overflow-x-auto leading-relaxed"
     }, tut.tab), /*#__PURE__*/React.createElement("ul", {
       style: {
         color: theme.textSub
@@ -2450,7 +2487,7 @@ function TechniqueTutorialPage({
         color: theme.text
       },
       className: "flex-1 py-2 px-3 rounded-lg text-xs font-semibold cursor-pointer transition hover:opacity-85"
-    }, "지판에서 연습 →")));
+    }, "\uC9C0\uD310\uC5D0\uC11C \uC5F0\uC2B5 \u2192")));
   })), selectedId !== 'all' && activeIdx >= 0 && /*#__PURE__*/React.createElement("div", {
     className: "max-w-3xl mx-auto flex items-center justify-between pt-1"
   }, /*#__PURE__*/React.createElement("button", {
@@ -2466,11 +2503,11 @@ function TechniqueTutorialPage({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "chevronLeft",
     className: "w-3.5 h-3.5"
-  }), /*#__PURE__*/React.createElement("span", null, "이전")), /*#__PURE__*/React.createElement("span", {
+  }), /*#__PURE__*/React.createElement("span", null, "\uC774\uC804")), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] font-mono"
+    className: "text-[12px] font-mono"
   }, activeIdx + 1, " / ", filtered.length), /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: activeIdx >= filtered.length - 1,
@@ -2481,7 +2518,7 @@ function TechniqueTutorialPage({
       color: theme.text
     },
     className: "px-3 py-1.5 rounded-lg border text-xs font-medium disabled:opacity-30 flex items-center gap-1 cursor-pointer"
-  }, /*#__PURE__*/React.createElement("span", null, "다음"), /*#__PURE__*/React.createElement(Icon, {
+  }, /*#__PURE__*/React.createElement("span", null, "\uB2E4\uC74C"), /*#__PURE__*/React.createElement(Icon, {
     name: "chevronRight",
     className: "w-3.5 h-3.5"
   }))));
@@ -2588,12 +2625,12 @@ function ScaleTheoryPage({
       color: theme.text
     },
     className: "text-base font-bold tracking-tight"
-  }, "스케일 & 도수(Interval) 이론"), /*#__PURE__*/React.createElement("p", {
+  }, "\uC2A4\uCF00\uC77C & \uB3C4\uC218(Interval) \uC774\uB860"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: theme.textSub
     },
     className: "text-xs mt-0.5"
-  }, "기준 키를 바꾸며 도수 공식과 모드별 색채 차이를 비교해 보세요.")), /*#__PURE__*/React.createElement("div", {
+  }, "\uAE30\uC900 \uD0A4\uB97C \uBC14\uAFB8\uBA70 \uB3C4\uC218 \uACF5\uC2DD\uACFC \uBAA8\uB4DC\uBCC4 \uC0C9\uCC44 \uCC28\uC774\uB97C \uBE44\uAD50\uD574 \uBCF4\uC138\uC694.")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2 shrink-0"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -2604,8 +2641,8 @@ function ScaleTheoryPage({
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] font-medium"
-  }, "기준 키"), /*#__PURE__*/React.createElement("select", {
+    className: "text-[12px] font-medium"
+  }, "\uAE30\uC900 \uD0A4"), /*#__PURE__*/React.createElement("select", {
     value: theoryRoot,
     onChange: e => setTheoryRoot(Number(e.target.value)),
     style: {
@@ -2647,21 +2684,21 @@ function ScaleTheoryPage({
       color: theme.text
     },
     className: "text-sm font-bold"
-  }, "1. 핵심 원리 & ♯/♭ 표기 안내"), /*#__PURE__*/React.createElement("p", {
+  }, "1. \uD575\uC2EC \uC6D0\uB9AC & \u266F/\u266D \uD45C\uAE30 \uC548\uB0B4"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: theme.textSub
     },
     className: "text-[13px] leading-relaxed"
-  }, "모든 스케일은 기준 루트음(", /*#__PURE__*/React.createElement("strong", {
+  }, "\uBAA8\uB4E0 \uC2A4\uCF00\uC77C\uC740 \uAE30\uC900 \uB8E8\uD2B8\uC74C(", /*#__PURE__*/React.createElement("strong", {
     style: {
       color: theme.text
     },
     className: "font-mono"
-  }, rootName), ")으로부터 반음(1프렛) 단위로 몇 칸 떨어져 있는지를 뜻하는 ", /*#__PURE__*/React.createElement("strong", {
+  }, rootName), ")\uC73C\uB85C\uBD80\uD130 \uBC18\uC74C(1\uD504\uB81B) \uB2E8\uC704\uB85C \uBA87 \uCE78 \uB5A8\uC5B4\uC838 \uC788\uB294\uC9C0\uB97C \uB73B\uD558\uB294 ", /*#__PURE__*/React.createElement("strong", {
     style: {
       color: theme.text
     }
-  }, "도수(Interval)"), " 조합입니다. 키가 달라져도 지판 위 패턴과 도수 공식은 변하지 않습니다."), /*#__PURE__*/React.createElement("div", {
+  }, "\uB3C4\uC218(Interval)"), " \uC870\uD569\uC785\uB2C8\uB2E4. \uD0A4\uAC00 \uB2EC\uB77C\uC838\uB3C4 \uC9C0\uD310 \uC704 \uD328\uD134\uACFC \uB3C4\uC218 \uACF5\uC2DD\uC740 \uBCC0\uD558\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4."), /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.tabBg,
       borderColor: theme.border
@@ -2676,7 +2713,7 @@ function ScaleTheoryPage({
     style: {
       color: theme.text
     }
-  }, "참고:"), " 자연음(C·D·E·F·G·A·B)에는 임시표가 없어 ♯/♭ 전환 시 이름이 바뀌지 않습니다. 아래 5개 이명동음만 전환됩니다."), /*#__PURE__*/React.createElement("div", {
+  }, "\uCC38\uACE0:"), " \uC790\uC5F0\uC74C(C\xB7D\xB7E\xB7F\xB7G\xB7A\xB7B)\uC5D0\uB294 \uC784\uC2DC\uD45C\uAC00 \uC5C6\uC5B4 \u266F/\u266D \uC804\uD658 \uC2DC \uC774\uB984\uC774 \uBC14\uB00C\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4. \uC544\uB798 5\uAC1C \uC774\uBA85\uB3D9\uC74C\uB9CC \uC804\uD658\uB429\uB2C8\uB2E4."), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-2 font-mono text-xs"
   }, [1, 3, 6, 8, 10].map(pc => /*#__PURE__*/React.createElement("span", {
     key: pc,
@@ -2713,17 +2750,17 @@ function ScaleTheoryPage({
       color: theme.text
     },
     className: "text-sm font-bold"
-  }, "2. 12반음 도수표 ", /*#__PURE__*/React.createElement("span", {
+  }, "2. 12\uBC18\uC74C \uB3C4\uC218\uD45C ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.accent
     },
     className: "font-mono"
-  }, "(", rootName, " 기준)")), /*#__PURE__*/React.createElement("span", {
+  }, "(", rootName, " \uAE30\uC900)")), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px]"
-  }, "1프렛 = 반음(+1F) · 12프렛 = 옥타브")), /*#__PURE__*/React.createElement("div", {
+    className: "text-[12px]"
+  }, "1\uD504\uB81B = \uBC18\uC74C(+1F) \xB7 12\uD504\uB81B = \uC625\uD0C0\uBE0C")), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5"
   }, INTERVAL_REFERENCE.map(item => {
     const pc = (theoryRoot + item.semitone) % 12;
@@ -2736,7 +2773,7 @@ function ScaleTheoryPage({
       },
       className: "border rounded-lg p-3 space-y-1"
     }, /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center justify-between font-mono text-[11px]"
+      className: "flex items-center justify-between font-mono text-[12px]"
     }, /*#__PURE__*/React.createElement("span", {
       style: {
         color: isRoot ? theme.accent : theme.text
@@ -2757,17 +2794,17 @@ function ScaleTheoryPage({
       style: {
         color: theme.textMuted
       },
-      className: "text-[10px]"
+      className: "text-[11px]"
     }, item.role)), /*#__PURE__*/React.createElement("div", {
       style: {
         color: theme.text
       },
-      className: "text-[11px] font-semibold"
+      className: "text-[12px] font-semibold"
     }, item.ko), /*#__PURE__*/React.createElement("p", {
       style: {
         color: theme.textSub
       },
-      className: "text-[10.5px] leading-snug"
+      className: "text-[11.5px] leading-snug"
     }, item.mood));
   }))), showSection('scales') && /*#__PURE__*/React.createElement("section", {
     style: {
@@ -2782,7 +2819,7 @@ function ScaleTheoryPage({
       color: theme.text
     },
     className: "text-sm font-bold"
-  }, "3. 스케일별 도수 구성 사전 ", /*#__PURE__*/React.createElement("span", {
+  }, "3. \uC2A4\uCF00\uC77C\uBCC4 \uB3C4\uC218 \uAD6C\uC131 \uC0AC\uC804 ", /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
@@ -2791,7 +2828,7 @@ function ScaleTheoryPage({
     type: "text",
     value: searchQuery,
     onChange: e => setSearchQuery(e.target.value),
-    placeholder: "스케일·도수 검색 (예: 도리안, b5)",
+    placeholder: "\uC2A4\uCF00\uC77C\xB7\uB3C4\uC218 \uAC80\uC0C9 (\uC608: \uB3C4\uB9AC\uC548, b5)",
     style: {
       backgroundColor: theme.inset,
       borderColor: theme.border,
@@ -2813,15 +2850,15 @@ function ScaleTheoryPage({
     className: "w-full h-[38px] border rounded-lg px-2.5 text-xs font-medium cursor-pointer focus:outline-none"
   }, /*#__PURE__*/React.createElement("option", {
     value: "all"
-  }, "카테고리: 전체"), /*#__PURE__*/React.createElement("option", {
+  }, "\uCE74\uD14C\uACE0\uB9AC: \uC804\uCCB4"), /*#__PURE__*/React.createElement("option", {
     value: "penta"
-  }, "펜타토닉 · 블루스"), /*#__PURE__*/React.createElement("option", {
+  }, "\uD39C\uD0C0\uD1A0\uB2C9 \xB7 \uBE14\uB8E8\uC2A4"), /*#__PURE__*/React.createElement("option", {
     value: "diatonic"
-  }, "메이저 · 마이너"), /*#__PURE__*/React.createElement("option", {
+  }, "\uBA54\uC774\uC800 \xB7 \uB9C8\uC774\uB108"), /*#__PURE__*/React.createElement("option", {
     value: "mode"
-  }, "교회 모드 (7모드)"), /*#__PURE__*/React.createElement("option", {
+  }, "\uAD50\uD68C \uBAA8\uB4DC (7\uBAA8\uB4DC)"), /*#__PURE__*/React.createElement("option", {
     value: "exotic"
-  }, "특수 · 이국적"))), /*#__PURE__*/React.createElement("div", {
+  }, "\uD2B9\uC218 \xB7 \uC774\uAD6D\uC801"))), /*#__PURE__*/React.createElement("div", {
     className: "sm:col-span-8"
   }, /*#__PURE__*/React.createElement(CleanSectionDropdown, {
     value: selectedScaleId,
@@ -2833,7 +2870,7 @@ function ScaleTheoryPage({
       color: theme.textMuted
     },
     className: "text-xs text-center py-8"
-  }, "검색 결과가 없습니다.") : /*#__PURE__*/React.createElement("div", {
+  }, "\uAC80\uC0C9 \uACB0\uACFC\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.") : /*#__PURE__*/React.createElement("div", {
     className: selectedScaleId === 'all' ? 'grid grid-cols-1 md:grid-cols-2 gap-3' : 'max-w-3xl mx-auto'
   }, displayedScales.map(sc => {
     const meta = SCALE_THEORY_META[sc.id] || {};
@@ -2852,8 +2889,8 @@ function ScaleTheoryPage({
       style: {
         color: theme.textMuted
       },
-      className: "text-[11px] font-medium mb-0.5"
-    }, meta.categoryLabel, " · ", sc.intervals.length, "음계"), /*#__PURE__*/React.createElement("h4", {
+      className: "text-[12px] font-medium mb-0.5"
+    }, meta.categoryLabel, " \xB7 ", sc.intervals.length, "\uC74C\uACC4"), /*#__PURE__*/React.createElement("h4", {
       style: {
         color: theme.text
       },
@@ -2881,9 +2918,9 @@ function ScaleTheoryPage({
         },
         className: "border rounded py-1 text-center font-mono leading-tight"
       }, /*#__PURE__*/React.createElement("div", {
-        className: "text-[10px] font-bold"
+        className: "text-[11px] font-bold"
       }, getScaleIntervalDisplay(sc.id, iv)), /*#__PURE__*/React.createElement("div", {
-        className: "text-[9px] opacity-85"
+        className: "text-[11px] opacity-85"
       }, getNoteName((theoryRoot + iv) % 12, useFlats)));
     })), /*#__PURE__*/React.createElement("div", {
       style: {
@@ -2894,20 +2931,20 @@ function ScaleTheoryPage({
       style: {
         color: theme.text
       }
-    }, "간격:"), " ", meta.steps, ' ', /*#__PURE__*/React.createElement("span", {
+    }, "\uAC04\uACA9:"), " ", meta.steps, ' ', /*#__PURE__*/React.createElement("span", {
       style: {
         color: theme.textMuted
       },
-      className: "font-mono text-[10.5px]"
+      className: "font-mono text-[11.5px]"
     }, "(", meta.stepNumbers, ")")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("strong", {
       style: {
         color: theme.text
       }
-    }, "특징음:"), " ", meta.charLabel, " ·", ' ', /*#__PURE__*/React.createElement("strong", {
+    }, "\uD2B9\uC9D5\uC74C:"), " ", meta.charLabel, " \xB7", ' ', /*#__PURE__*/React.createElement("strong", {
       style: {
         color: theme.text
       }
-    }, "추천 코드:"), " ", meta.chordFit)), /*#__PURE__*/React.createElement("p", {
+    }, "\uCD94\uCC9C \uCF54\uB4DC:"), " ", meta.chordFit)), /*#__PURE__*/React.createElement("p", {
       style: {
         color: theme.textSub
       },
@@ -2934,7 +2971,7 @@ function ScaleTheoryPage({
         color: theme.text
       },
       className: "flex-1 py-2 px-3 rounded-lg border text-xs font-semibold cursor-pointer"
-    }, "지판에 적용 →")));
+    }, "\uC9C0\uD310\uC5D0 \uC801\uC6A9 \u2192")));
   })), selectedScaleId !== 'all' && activeScaleIdx >= 0 && filteredScales.length > 1 && /*#__PURE__*/React.createElement("div", {
     className: "max-w-3xl mx-auto flex items-center justify-between pt-1"
   }, /*#__PURE__*/React.createElement("button", {
@@ -2950,11 +2987,11 @@ function ScaleTheoryPage({
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "chevronLeft",
     className: "w-3.5 h-3.5"
-  }), "이전"), /*#__PURE__*/React.createElement("span", {
+  }), "\uC774\uC804"), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] font-mono"
+    className: "text-[12px] font-mono"
   }, activeScaleIdx + 1, " / ", filteredScales.length), /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: activeScaleIdx >= filteredScales.length - 1,
@@ -2965,7 +3002,7 @@ function ScaleTheoryPage({
       color: theme.text
     },
     className: "px-3 py-1.5 rounded-lg border text-xs font-medium disabled:opacity-30 cursor-pointer flex items-center gap-1"
-  }, "다음", /*#__PURE__*/React.createElement(Icon, {
+  }, "\uB2E4\uC74C", /*#__PURE__*/React.createElement(Icon, {
     name: "chevronRight",
     className: "w-3.5 h-3.5"
   })))), showSection('compare') && /*#__PURE__*/React.createElement("section", {
@@ -2979,12 +3016,12 @@ function ScaleTheoryPage({
       color: theme.text
     },
     className: "text-sm font-bold"
-  }, "4. 계열별 도수 비교표"), /*#__PURE__*/React.createElement("p", {
+  }, "4. \uACC4\uC5F4\uBCC4 \uB3C4\uC218 \uBE44\uAD50\uD45C"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: theme.textSub
     },
     className: "text-xs mt-0.5"
-  }, "기준 스케일과 달라지는 변화음만 테라코타/골드 톤으로 표시합니다.")), SCALE_COMPARISON_GROUPS.map(group => {
+  }, "\uAE30\uC900 \uC2A4\uCF00\uC77C\uACFC \uB2EC\uB77C\uC9C0\uB294 \uBCC0\uD654\uC74C\uB9CC \uD14C\uB77C\uCF54\uD0C0/\uACE8\uB4DC \uD1A4\uC73C\uB85C \uD45C\uC2DC\uD569\uB2C8\uB2E4.")), SCALE_COMPARISON_GROUPS.map(group => {
     const baseSet = new Set(getScaleById(group.baseId).intervals);
     return /*#__PURE__*/React.createElement("div", {
       key: group.title,
@@ -3006,13 +3043,13 @@ function ScaleTheoryPage({
         backgroundColor: theme.inset,
         borderColor: theme.border
       },
-      className: "border-b text-[11px] font-mono"
+      className: "border-b text-[12px] font-mono"
     }, /*#__PURE__*/React.createElement("th", {
       style: {
         color: theme.textSub
       },
       className: "py-2 px-3 font-sans font-semibold"
-    }, "스케일"), group.degrees.map(d => /*#__PURE__*/React.createElement("th", {
+    }, "\uC2A4\uCF00\uC77C"), group.degrees.map(d => /*#__PURE__*/React.createElement("th", {
       key: d.iv,
       style: {
         color: theme.textMuted
@@ -3038,13 +3075,13 @@ function ScaleTheoryPage({
         style: {
           color: theme.textMuted
         },
-        className: "ml-1.5 text-[10px] font-normal"
-      }, "기준")), group.degrees.map(d => {
+        className: "ml-1.5 text-[11px] font-normal"
+      }, "\uAE30\uC900")), group.degrees.map(d => {
         const has = ivSet.has(d.iv);
         const isDiff = has && !baseSet.has(d.iv);
         return /*#__PURE__*/React.createElement("td", {
           key: d.iv,
-          className: "py-2 px-1.5 text-center font-mono text-[11px]"
+          className: "py-2 px-1.5 text-center font-mono text-[12px]"
         }, has ? /*#__PURE__*/React.createElement("span", {
           style: {
             backgroundColor: d.iv === 0 ? theme.accent : isDiff ? theme.goldSoft : theme.inset,
@@ -3056,7 +3093,7 @@ function ScaleTheoryPage({
           style: {
             color: theme.borderStrong
           }
-        }, "·"));
+        }, "\xB7"));
       }));
     })))));
   })));
@@ -3197,7 +3234,7 @@ function WorkspaceGuidePage({
     a: '자연음(C·D·E·F·G·A·B)에는 임시표가 없어 표기가 바뀌지 않습니다. A 도리안의 F#↔Gb처럼 임시표가 붙는 음이 있을 때 "음이름" 모드에서 전환됩니다.'
   }, {
     q: '지판의 프렛을 클릭했는데 소리가 나지 않아요.',
-    a: '스크롤하거나 음을 확인할 때 원치 않는 소리가 겹치지 않도록 지판 클릭은 무음 정보 확인 전용입니다. 소리는 재생 버튼이나 스페이스바(Space)로 블럭 반복 재생을 켜서 들을 수 있습니다.'
+    a: '기본값은 무음이에요. 지판 카드 위쪽의 "클릭 소리" 버튼을 켜면 음을 누를 때마다 소리가 납니다. 스케일 전체는 재생 버튼이나 스페이스바(Space)로 블럭 반복 재생을 켜서 들을 수 있어요.'
   }, {
     q: '0번 프렛 칸이 안 보이는데 개방현은 어떻게 보나요?',
     a: '실제 기타·베이스 감각을 살리기 위해 0번 프렛 칸 대신 아이보리 너트(N) 바로 위에 개방현 마커를 직접 표시합니다.'
@@ -3246,12 +3283,12 @@ function WorkspaceGuidePage({
       color: theme.text
     },
     className: "text-base font-bold tracking-tight"
-  }, "사용 가이드"), /*#__PURE__*/React.createElement("p", {
+  }, "\uC0AC\uC6A9 \uAC00\uC774\uB4DC"), /*#__PURE__*/React.createElement("p", {
     style: {
       color: theme.textSub
     },
     className: "text-xs mt-0.5"
-  }, "지판 표기 규칙부터 추천 연습 루틴, 용어 사전까지 필요한 항목을 빠르게 찾아보세요.")), /*#__PURE__*/React.createElement("button", {
+  }, "\uC9C0\uD310 \uD45C\uAE30 \uADDC\uCE59\uBD80\uD130 \uCD94\uCC9C \uC5F0\uC2B5 \uB8E8\uD2F4, \uC6A9\uC5B4 \uC0AC\uC804\uAE4C\uC9C0 \uD544\uC694\uD55C \uD56D\uBAA9\uC744 \uBE60\uB974\uAC8C \uCC3E\uC544\uBCF4\uC138\uC694.")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: onGoToWorkspace,
     style: {
@@ -3259,7 +3296,7 @@ function WorkspaceGuidePage({
       color: theme.activePillText
     },
     className: "self-start sm:self-auto px-3.5 py-2 rounded-lg text-xs font-semibold cursor-pointer"
-  }, "지판으로 돌아가기 →")), /*#__PURE__*/React.createElement(CleanSectionDropdown, {
+  }, "\uC9C0\uD310\uC73C\uB85C \uB3CC\uC544\uAC00\uAE30 \u2192")), /*#__PURE__*/React.createElement(CleanSectionDropdown, {
     value: section,
     items: GUIDE_ITEMS,
     onChange: setSection,
@@ -3275,7 +3312,7 @@ function WorkspaceGuidePage({
       color: theme.text
     },
     className: "text-sm font-bold mb-3"
-  }, "1. 빠른 시작 4단계"), /*#__PURE__*/React.createElement("div", {
+  }, "1. \uBE60\uB978 \uC2DC\uC791 4\uB2E8\uACC4"), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
   }, [['01', '악기 · 지판 마감 선택', '상단에서 6현/4현/5현을 고르고, 로즈우드 또는 메이플 지판 마감과 라이트/다크 테마를 맞춥니다.'], ['02', '스케일 레이어 오버레이', '레이어 추가 버튼으로 최대 4개의 스케일을 겹치고, 색상 팔레트를 눌러 원하는 색으로 구분합니다.'], ['03', '포지션 박스 범위 지정', '5포지션(Box 1~5) 또는 3NPS 버튼을 누르거나, 시작~끝 프렛 슬라이더로 연습 구간을 좁힙니다.'], ['04', '반복 재생 (Space)', '비트(4분/8분/3연/16분)와 방향을 고르고 재생 또는 Space 키를 누르면 정지할 때까지 반복됩니다.']].map(([no, title, desc]) => /*#__PURE__*/React.createElement("div", {
     key: no,
@@ -3287,7 +3324,7 @@ function WorkspaceGuidePage({
     style: {
       color: theme.accent
     },
-    className: "font-mono text-[11px] font-bold"
+    className: "font-mono text-[12px] font-bold"
   }, no), /*#__PURE__*/React.createElement("h4", {
     style: {
       color: theme.text
@@ -3309,11 +3346,11 @@ function WorkspaceGuidePage({
       color: theme.text
     },
     className: "text-sm font-bold"
-  }, "2. 지판 기호 & 마커 읽는 법"), /*#__PURE__*/React.createElement("div", {
+  }, "2. \uC9C0\uD310 \uAE30\uD638 & \uB9C8\uCEE4 \uC77D\uB294 \uBC95"), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs"
   }, [{
     el: /*#__PURE__*/React.createElement("div", {
-      className: "w-7 h-7 rounded-[6px] font-mono text-[11px] font-bold flex items-center justify-center shrink-0",
+      className: "w-7 h-7 rounded-[6px] font-mono text-[12px] font-bold flex items-center justify-center shrink-0",
       style: {
         backgroundColor: LAYER_THEMES[0].bg,
         color: '#FFF',
@@ -3324,7 +3361,7 @@ function WorkspaceGuidePage({
     desc: '굵은 테두리의 둥근 사각형으로 표시해 색약 사용자도 스케일 기준음을 즉시 구분할 수 있습니다.'
   }, {
     el: /*#__PURE__*/React.createElement("div", {
-      className: "w-7 h-7 rounded-full font-mono text-[11px] font-bold flex items-center justify-center shrink-0",
+      className: "w-7 h-7 rounded-full font-mono text-[12px] font-bold flex items-center justify-center shrink-0",
       style: {
         backgroundColor: LAYER_THEMES[0].bg,
         color: '#FFF'
@@ -3334,7 +3371,7 @@ function WorkspaceGuidePage({
     desc: '레이어별로 선택한 안료 색상의 원형 마커로 표시됩니다.'
   }, {
     el: /*#__PURE__*/React.createElement("div", {
-      className: "w-7 h-7 rounded-full font-mono text-[11px] font-bold text-white flex items-center justify-center shrink-0",
+      className: "w-7 h-7 rounded-full font-mono text-[12px] font-bold text-white flex items-center justify-center shrink-0",
       style: {
         background: `linear-gradient(135deg, ${LAYER_THEMES[0].bg} 49%, ${LAYER_THEMES[1].bg} 51%)`,
         border: '1.5px solid #F7E8C4'
@@ -3344,7 +3381,7 @@ function WorkspaceGuidePage({
     desc: '2개 이상 스케일이 겹치는 음은 두 색이 분할된 원형 마커로 표시됩니다.'
   }, {
     el: /*#__PURE__*/React.createElement("div", {
-      className: "w-7 h-7 rounded-full font-mono text-[11px] font-bold text-white flex items-center justify-center shrink-0",
+      className: "w-7 h-7 rounded-full font-mono text-[12px] font-bold text-white flex items-center justify-center shrink-0",
       style: {
         backgroundColor: theme.play,
         border: `2px solid ${wood.id === 'maple' ? '#1E1B18' : '#FFFFFF'}`
@@ -3354,7 +3391,7 @@ function WorkspaceGuidePage({
     desc: '반복 재생 중 현재 울리는 음이 세이지 그린으로 강조되고 아래 구성음과 동기화됩니다.'
   }, {
     el: /*#__PURE__*/React.createElement("div", {
-      className: "w-7 h-7 rounded-full font-mono text-[11px] font-bold flex items-center justify-center shrink-0",
+      className: "w-7 h-7 rounded-full font-mono text-[12px] font-bold flex items-center justify-center shrink-0",
       style: {
         backgroundColor: LAYER_THEMES[1].bg,
         color: '#FFF',
@@ -3373,7 +3410,7 @@ function WorkspaceGuidePage({
         background: wood.nutBg
       }
     }), /*#__PURE__*/React.createElement("div", {
-      className: "relative w-5 h-5 rounded-full font-mono text-[9.5px] font-bold text-white flex items-center justify-center",
+      className: "relative w-5 h-5 rounded-full font-mono text-[11px] font-bold text-white flex items-center justify-center",
       style: {
         backgroundColor: LAYER_THEMES[2].bg
       }
@@ -3398,7 +3435,7 @@ function WorkspaceGuidePage({
     style: {
       color: theme.textSub
     },
-    className: "text-[11px] leading-snug mt-0.5"
+    className: "text-[12px] leading-snug mt-0.5"
   }, item.desc)))))), showSection('routines') && /*#__PURE__*/React.createElement("section", {
     style: {
       backgroundColor: theme.surface,
@@ -3410,7 +3447,7 @@ function WorkspaceGuidePage({
       color: theme.text
     },
     className: "text-sm font-bold"
-  }, "3. 목적별 추천 연습 루틴"), /*#__PURE__*/React.createElement("div", {
+  }, "3. \uBAA9\uC801\uBCC4 \uCD94\uCC9C \uC5F0\uC2B5 \uB8E8\uD2F4"), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 md:grid-cols-2 gap-3"
   }, PRACTICE_ROUTINES.map(r => /*#__PURE__*/React.createElement("div", {
     key: r.id,
@@ -3423,8 +3460,8 @@ function WorkspaceGuidePage({
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] font-medium"
-  }, r.label, " · ", /*#__PURE__*/React.createElement("span", {
+    className: "text-[12px] font-medium"
+  }, r.label, " \xB7 ", /*#__PURE__*/React.createElement("span", {
     className: "font-mono"
   }, r.config.bpm, " BPM")), /*#__PURE__*/React.createElement("h4", {
     style: {
@@ -3435,7 +3472,7 @@ function WorkspaceGuidePage({
     style: {
       color: theme.accent
     },
-    className: "font-mono text-[11px] font-semibold"
+    className: "font-mono text-[12px] font-semibold"
   }, r.subtitle), /*#__PURE__*/React.createElement("p", {
     style: {
       color: theme.textSub
@@ -3450,7 +3487,7 @@ function WorkspaceGuidePage({
       color: theme.text
     },
     className: "mt-auto py-2 rounded-lg border text-xs font-semibold cursor-pointer hover:opacity-85"
-  }, "이 세팅으로 바로 연습 →"))))), showSection('glossary') && /*#__PURE__*/React.createElement("section", {
+  }, "\uC774 \uC138\uD305\uC73C\uB85C \uBC14\uB85C \uC5F0\uC2B5 \u2192"))))), showSection('glossary') && /*#__PURE__*/React.createElement("section", {
     style: {
       backgroundColor: theme.surface,
       borderColor: theme.border
@@ -3463,14 +3500,14 @@ function WorkspaceGuidePage({
       color: theme.text
     },
     className: "text-sm font-bold"
-  }, "4. 핵심 용어 사전"), onGoToTheory && /*#__PURE__*/React.createElement("button", {
+  }, "4. \uD575\uC2EC \uC6A9\uC5B4 \uC0AC\uC804"), onGoToTheory && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => onGoToTheory('scales'),
     style: {
       color: theme.accent
     },
     className: "text-xs font-semibold cursor-pointer self-start sm:self-auto"
-  }, "이론 페이지 보기 →")), /*#__PURE__*/React.createElement("div", {
+  }, "\uC774\uB860 \uD398\uC774\uC9C0 \uBCF4\uAE30 \u2192")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col sm:flex-row sm:items-center justify-between gap-2"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
@@ -3497,12 +3534,12 @@ function WorkspaceGuidePage({
       backgroundColor: glossaryCat === c.id ? theme.surface : 'transparent',
       color: glossaryCat === c.id ? theme.text : theme.textMuted
     },
-    className: "px-2.5 py-1 rounded-md text-[11px] font-semibold cursor-pointer"
+    className: "px-2.5 py-1 rounded-md text-[12px] font-semibold cursor-pointer"
   }, c.label))), /*#__PURE__*/React.createElement("input", {
     type: "text",
     value: glossaryQuery,
     onChange: e => setGlossaryQuery(e.target.value),
-    placeholder: "용어 검색",
+    placeholder: "\uC6A9\uC5B4 \uAC80\uC0C9",
     style: {
       backgroundColor: theme.inset,
       borderColor: theme.border,
@@ -3529,12 +3566,12 @@ function WorkspaceGuidePage({
     style: {
       color: theme.textMuted
     },
-    className: "text-[10px] shrink-0"
+    className: "text-[11px] shrink-0"
   }, item.catLabel)), /*#__PURE__*/React.createElement("p", {
     style: {
       color: theme.textSub
     },
-    className: "text-[11.5px] leading-relaxed"
+    className: "text-[12px] leading-relaxed"
   }, item.desc))))), showSection('faq') && /*#__PURE__*/React.createElement("section", {
     style: {
       backgroundColor: theme.surface,
@@ -3546,7 +3583,7 @@ function WorkspaceGuidePage({
       color: theme.text
     },
     className: "text-sm font-bold"
-  }, "5. 자주 묻는 질문"), /*#__PURE__*/React.createElement("div", {
+  }, "5. \uC790\uC8FC \uBB3B\uB294 \uC9C8\uBB38"), /*#__PURE__*/React.createElement("div", {
     style: {
       borderColor: theme.border
     },
@@ -3605,7 +3642,19 @@ function GuitarScaleWorkspaceApp() {
       return 'rosewood';
     }
   });
+  const [clickSound, setClickSound] = useState(() => {
+    try {
+      return window.localStorage.getItem('gs_click_sound_v1') === 'on';
+    } catch {
+      return false;
+    }
+  });
   const theme = UI_THEMES[colorMode] || UI_THEMES.light;
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('gs_click_sound_v1', clickSound ? 'on' : 'off');
+    } catch {/* ignore */}
+  }, [clickSound]);
   useEffect(() => {
     try {
       window.localStorage.setItem('gs_ui_theme_v3', colorMode);
@@ -3643,7 +3692,7 @@ function GuitarScaleWorkspaceApp() {
     end: 8
   });
   const [showCustomRange, setShowCustomRange] = useState(false);
-  const [boardLayout, setBoardLayout] = useState(() => detectIsMobileDevice() ? 'split' : 'scroll');
+  const [boardLayout, setBoardLayout] = useState(() => getPreferredBoardLayout());
   const [layers, setLayers] = useState([{
     id: 1,
     root: 9,
@@ -3703,6 +3752,7 @@ function GuitarScaleWorkspaceApp() {
   const tapTimesRef = useRef([]);
   const toastTimersRef = useRef([]);
   const prevMobileRef = useRef(isDetectedMobile);
+  const layoutPrefRef = useRef(getPreferredBoardLayout());
   mutedRef.current = muted;
   useEffect(() => {
     if (layerColorPickerId === null) return undefined;
@@ -3730,9 +3780,11 @@ function GuitarScaleWorkspaceApp() {
       resizeTimer = window.setTimeout(() => {
         const nextMobile = detectIsMobileDevice();
         setIsDetectedMobile(nextMobile);
-        if (prevMobileRef.current !== nextMobile) {
-          prevMobileRef.current = nextMobile;
-          setBoardLayout(nextMobile ? 'split' : 'scroll');
+        prevMobileRef.current = nextMobile;
+        const nextLayout = getPreferredBoardLayout();
+        if (layoutPrefRef.current !== nextLayout) {
+          layoutPrefRef.current = nextLayout;
+          setBoardLayout(nextLayout);
         }
       }, 140);
     };
@@ -4003,7 +4055,14 @@ function GuitarScaleWorkspaceApp() {
       pc,
       isOpen
     });
-  }, []);
+    if (clickSound) {
+      audioEngine.playNote(midi, {
+        duration: 0.9,
+        isBass: INSTRUMENTS[instrument].isBass,
+        muted
+      });
+    }
+  }, [clickSound, instrument, muted]);
   const handleApplyPositionBox = useCallback(box => {
     setPositionBox({
       enabled: true,
@@ -4471,25 +4530,25 @@ function GuitarScaleWorkspaceApp() {
       color: theme.text
     },
     className: "text-[13px] font-bold"
-  }, "튜닝 & 표시 옵션"), /*#__PURE__*/React.createElement("span", {
+  }, "\uD29C\uB2DD & \uD45C\uC2DC \uC635\uC158"), /*#__PURE__*/React.createElement("span", {
     style: {
       backgroundColor: theme.inset,
       color: theme.textMuted
     },
-    className: "text-[10.5px] font-mono px-1.5 py-0.5 rounded"
+    className: "text-[11.5px] font-mono px-1.5 py-0.5 rounded"
   }, INSTRUMENTS[instrument].label)), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] hidden sm:inline"
-  }, "튜닝 프리셋이나 각 줄 음정을 바꾸면 지판이 즉시 갱신됩니다")), /*#__PURE__*/React.createElement("div", {
+    className: "text-[12px] hidden sm:inline"
+  }, "\uD29C\uB2DD \uD504\uB9AC\uC14B\uC774\uB098 \uAC01 \uC904 \uC74C\uC815\uC744 \uBC14\uAFB8\uBA74 \uC9C0\uD310\uC774 \uC989\uC2DC \uAC31\uC2E0\uB429\uB2C8\uB2E4")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-2"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-1.5 flex-1 min-w-[220px]"
   }, /*#__PURE__*/React.createElement("select", {
     value: tuningPresetId,
     onChange: e => handleChangeTuningPreset(e.target.value),
-    "aria-label": "튜닝 프리셋 선택",
+    "aria-label": "\uD29C\uB2DD \uD504\uB9AC\uC14B \uC120\uD0DD",
     style: {
       backgroundColor: theme.surfaceAlt,
       borderColor: theme.border,
@@ -4509,7 +4568,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: theme.surface,
       color: theme.text
     }
-  }, "커스텀 튜닝 (개별 조정됨)")), /*#__PURE__*/React.createElement("button", {
+  }, "\uCEE4\uC2A4\uD140 \uD29C\uB2DD (\uAC1C\uBCC4 \uC870\uC815\uB428)")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => handleTransposeAll(-1),
     style: {
@@ -4517,8 +4576,8 @@ function GuitarScaleWorkspaceApp() {
       color: theme.text
     },
     className: "h-9 px-2.5 rounded-lg font-mono text-xs font-bold cursor-pointer hover:opacity-85 shrink-0",
-    title: "전체 줄 반음 내리기"
-  }, "−1"), /*#__PURE__*/React.createElement("button", {
+    title: "\uC804\uCCB4 \uC904 \uBC18\uC74C \uB0B4\uB9AC\uAE30"
+  }, "\u22121"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => handleTransposeAll(1),
     style: {
@@ -4526,7 +4585,7 @@ function GuitarScaleWorkspaceApp() {
       color: theme.text
     },
     className: "h-9 px-2.5 rounded-lg font-mono text-xs font-bold cursor-pointer hover:opacity-85 shrink-0",
-    title: "전체 줄 반음 올리기"
+    title: "\uC804\uCCB4 \uC904 \uBC18\uC74C \uC62C\uB9AC\uAE30"
   }, "+1")), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("button", {
@@ -4538,7 +4597,7 @@ function GuitarScaleWorkspaceApp() {
       color: useFlats ? theme.goldText : theme.text
     },
     className: "h-9 px-2.5 rounded-lg border font-mono text-xs font-semibold cursor-pointer",
-    title: "샵/플랫 이명동음 표기 전환"
+    title: "\uC0F5/\uD50C\uB7AB \uC774\uBA85\uB3D9\uC74C \uD45C\uAE30 \uC804\uD658"
   }, useFlats ? '♭ 플랫 표기' : '♯ 샵 표기'), /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.inset
@@ -4594,7 +4653,7 @@ function GuitarScaleWorkspaceApp() {
       color: highlightRoot ? theme.accent : theme.textMuted
     },
     className: "h-9 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer"
-  }, "R 강조"), /*#__PURE__*/React.createElement("button", {
+  }, "R \uAC15\uC870"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setLeftHanded(v => !v),
     style: {
@@ -4602,7 +4661,7 @@ function GuitarScaleWorkspaceApp() {
       color: leftHanded ? theme.activePillText : theme.textMuted
     },
     className: "h-9 px-2.5 rounded-lg text-xs font-semibold cursor-pointer"
-  }, "왼손"))), /*#__PURE__*/React.createElement("div", {
+  }, "\uC67C\uC190"))), /*#__PURE__*/React.createElement("div", {
     style: {
       borderColor: theme.border
     },
@@ -4619,7 +4678,7 @@ function GuitarScaleWorkspaceApp() {
       color: theme.textSub
     },
     className: "font-mono text-xs font-semibold"
-  }, idx + 1, "번줄"), /*#__PURE__*/React.createElement("div", {
+  }, idx + 1, "\uBC88\uC904"), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -4629,7 +4688,7 @@ function GuitarScaleWorkspaceApp() {
       color: theme.text
     },
     className: "w-8 h-8 rounded-md font-mono font-bold cursor-pointer"
-  }, "−"), /*#__PURE__*/React.createElement("span", {
+  }, "\u2212"), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.text
     },
@@ -4653,8 +4712,8 @@ function GuitarScaleWorkspaceApp() {
     style: {
       color: theme.textMuted
     },
-    className: "text-[10.5px] font-mono"
-  }, idx + 1, "번"), /*#__PURE__*/React.createElement("span", {
+    className: "text-[11.5px] font-mono"
+  }, idx + 1, "\uBC88"), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.text
     },
@@ -4668,16 +4727,16 @@ function GuitarScaleWorkspaceApp() {
       color: theme.textSub,
       backgroundColor: theme.inset
     },
-    className: "w-5 h-5 rounded text-[11px] font-mono cursor-pointer leading-none hover:opacity-80",
+    className: "w-5 h-5 rounded text-[12px] font-mono cursor-pointer leading-none hover:opacity-80",
     title: `${idx + 1}번줄 반음 내리기`
-  }, "−"), /*#__PURE__*/React.createElement("button", {
+  }, "\u2212"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => handleChangeStringMidi(idx, midi + 1),
     style: {
       color: theme.textSub,
       backgroundColor: theme.inset
     },
-    className: "w-5 h-5 rounded text-[11px] font-mono cursor-pointer leading-none hover:opacity-80",
+    className: "w-5 h-5 rounded text-[12px] font-mono cursor-pointer leading-none hover:opacity-80",
     title: `${idx + 1}번줄 반음 올리기`
   }, "+"))))), isMobileCard && /*#__PURE__*/React.createElement("div", {
     style: {
@@ -4725,7 +4784,7 @@ function GuitarScaleWorkspaceApp() {
     style: {
       color: theme.textMuted
     },
-    className: "text-[10px]"
+    className: "text-[11px]"
   }, "BPM")), [1, 5].map(d => /*#__PURE__*/React.createElement("button", {
     key: d,
     type: "button",
@@ -4766,7 +4825,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: boardLayout === mode.id ? theme.surface : 'transparent',
       color: boardLayout === mode.id ? theme.text : theme.textMuted
     },
-    className: "px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer"
+    className: "px-2 py-1 rounded text-[11.5px] font-semibold cursor-pointer"
   }, mode.label))) : /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.text
@@ -4779,11 +4838,11 @@ function GuitarScaleWorkspaceApp() {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "neckMark",
     className: "w-4 h-4"
-  })), INSTRUMENTS[instrument].label, " · 1–24프렛", leftHanded ? ' (왼손)' : ''), /*#__PURE__*/React.createElement("div", {
+  })), INSTRUMENTS[instrument].label, " \xB7 1\u201324\uD504\uB81B", leftHanded ? ' (왼손)' : ''), /*#__PURE__*/React.createElement("div", {
     style: {
       color: theme.textMuted
     },
-    className: "flex flex-wrap items-center gap-2.5 text-[11px]"
+    className: "flex flex-wrap items-center gap-2.5 text-[12px]"
   }, /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center gap-1"
   }, /*#__PURE__*/React.createElement("span", {
@@ -4792,21 +4851,21 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: primaryLayerTheme.bg,
       border: `1.5px solid ${theme.text}`
     }
-  }), "루트(R)"), /*#__PURE__*/React.createElement("span", {
+  }), "\uB8E8\uD2B8(R)"), /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center gap-1"
   }, /*#__PURE__*/React.createElement("span", {
     className: "w-2.5 h-2.5 rounded-full inline-block",
     style: {
       background: `linear-gradient(135deg, ${LAYER_THEMES[0].bg} 49%, ${LAYER_THEMES[1].bg} 51%)`
     }
-  }), "공통음"), /*#__PURE__*/React.createElement("span", {
+  }), "\uACF5\uD1B5\uC74C"), /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center gap-1"
   }, /*#__PURE__*/React.createElement("span", {
     className: "w-2.5 h-2.5 rounded-full inline-block",
     style: {
       backgroundColor: theme.play
     }
-  }), "재생 중"), /*#__PURE__*/React.createElement("span", {
+  }), "\uC7AC\uC0DD \uC911"), /*#__PURE__*/React.createElement("span", {
     className: "inline-flex items-center gap-1"
   }, /*#__PURE__*/React.createElement("span", {
     className: "w-2 h-2.5 rounded-[2px] inline-block border",
@@ -4814,14 +4873,50 @@ function GuitarScaleWorkspaceApp() {
       background: (WOOD_THEMES[woodFinish] || WOOD_THEMES.rosewood).nutBg,
       borderColor: theme.borderStrong
     }
-  }), "N 위 개방현")))), /*#__PURE__*/React.createElement("div", {
+  }), "N \uC704 \uAC1C\uBC29\uD604")))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5 justify-between sm:justify-end"
-  }, /*#__PURE__*/React.createElement("div", {
+  }, !isCompact && /*#__PURE__*/React.createElement("div", {
+    style: {
+      backgroundColor: theme.inset
+    },
+    className: "inline-flex rounded-lg p-0.5",
+    title: "\uC9C0\uD310 \uBC30\uCE58"
+  }, [{
+    id: 'split',
+    label: '2단(12+12)'
+  }, {
+    id: 'scroll',
+    label: '한 줄'
+  }].map(mode => /*#__PURE__*/React.createElement("button", {
+    key: mode.id,
+    type: "button",
+    onClick: () => setBoardLayout(mode.id),
+    "aria-pressed": boardLayout === mode.id,
+    style: {
+      backgroundColor: boardLayout === mode.id ? theme.surface : 'transparent',
+      color: boardLayout === mode.id ? theme.text : theme.textMuted
+    },
+    className: "px-2 py-1 rounded-md text-[12px] font-semibold cursor-pointer whitespace-nowrap"
+  }, mode.label))), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    onClick: () => setClickSound(v => !v),
+    "aria-pressed": clickSound,
+    title: clickSound ? '지판을 누를 때 소리 끄기' : '지판을 누를 때 소리 켜기',
+    style: {
+      backgroundColor: clickSound ? theme.playSoft : theme.inset,
+      borderColor: clickSound ? theme.playBorder : 'transparent',
+      color: clickSound ? theme.play : theme.textSub
+    },
+    className: "inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[12px] font-semibold cursor-pointer whitespace-nowrap"
+  }, /*#__PURE__*/React.createElement(Icon, {
+    name: clickSound ? 'volume' : 'mute',
+    className: "w-3.5 h-3.5"
+  }), isCompact ? clickSound ? '소리 켬' : '소리 끔' : `클릭 소리 ${clickSound ? '켬' : '끔'}`), /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.inset
     },
     className: "inline-flex items-center gap-1.5 px-2 py-1 rounded-lg",
-    title: "지판 목재 마감"
+    title: "\uC9C0\uD310 \uBAA9\uC7AC \uB9C8\uAC10"
   }, Object.values(WOOD_THEMES).map(w => /*#__PURE__*/React.createElement("button", {
     key: w.id,
     type: "button",
@@ -4840,15 +4935,15 @@ function GuitarScaleWorkspaceApp() {
       color: woodFinish === w.id ? theme.text : theme.textMuted,
       fontWeight: woodFinish === w.id ? 700 : 500
     },
-    className: "text-[11px]"
+    className: "text-[12px]"
   }, w.label)))), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-1"
   }, !isCompact && /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] mr-0.5"
-  }, "이동"), (isCompact ? [1, 5, 12, 17, 24] : [1, 5, 9, 12, 17, 24]).map(f => /*#__PURE__*/React.createElement("button", {
+    className: "text-[12px] mr-0.5"
+  }, "\uC774\uB3D9"), (isCompact ? [1, 5, 12, 17, 24] : [1, 5, 9, 12, 17, 24]).map(f => /*#__PURE__*/React.createElement("button", {
     key: f,
     type: "button",
     onClick: () => scrollToFret(f),
@@ -4856,7 +4951,7 @@ function GuitarScaleWorkspaceApp() {
       color: theme.textSub,
       backgroundColor: theme.inset
     },
-    className: `rounded font-mono font-semibold cursor-pointer hover:opacity-80 ${isCompact ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-[11px]'}`
+    className: `rounded font-mono font-semibold cursor-pointer hover:opacity-80 ${isCompact ? 'px-1.5 py-0.5 text-[11px]' : 'px-2 py-0.5 text-[12px]'}`
   }, isCompact ? f : `${f}F`))))), !isCompact && /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.surfaceAlt,
@@ -4869,8 +4964,8 @@ function GuitarScaleWorkspaceApp() {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px]"
-  }, "선택한 음"), /*#__PURE__*/React.createElement("span", {
+    className: "text-[12px]"
+  }, "\uC120\uD0DD\uD55C \uC74C"), /*#__PURE__*/React.createElement("span", {
     style: {
       backgroundColor: theme.accent,
       color: '#FFFFFF'
@@ -4887,13 +4982,13 @@ function GuitarScaleWorkspaceApp() {
       color: theme.goldText,
       borderColor: theme.goldBorder
     },
-    className: "px-1.5 py-0.5 rounded border font-mono text-[11px] font-bold"
+    className: "px-1.5 py-0.5 rounded border font-mono text-[12px] font-bold"
   }, lastNoteMeta.intervalText), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] hidden md:inline"
-  }, "(동일 옥타브 위치가 점선으로 함께 표시됨)")), /*#__PURE__*/React.createElement("div", {
+    className: "text-[12px] hidden md:inline"
+  }, "(\uB3D9\uC77C \uC625\uD0C0\uBE0C \uC704\uCE58\uAC00 \uC810\uC120\uC73C\uB85C \uD568\uAED8 \uD45C\uC2DC\uB428)")), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -4902,7 +4997,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: offscreenDir ? theme.accent : theme.inset,
       color: offscreenDir ? '#FFFFFF' : theme.text
     },
-    className: "px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+    className: "px-2.5 py-1 rounded-md text-[12px] font-semibold flex items-center gap-1 cursor-pointer"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "crosshair",
     className: "w-3 h-3"
@@ -4914,7 +5009,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: theme.inset
     },
     className: "p-1 rounded-md cursor-pointer hover:opacity-75",
-    title: "선택 해제"
+    title: "\uC120\uD0DD \uD574\uC81C"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "x",
     className: "w-3.5 h-3.5"
@@ -4922,15 +5017,15 @@ function GuitarScaleWorkspaceApp() {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11.5px]"
-  }, "지판의 음을 클릭하면 이곳에 음이름·줄·프렛·도수가 고정 표시되며, 스크롤해도 사라지지 않습니다. (무음 확인)")), /*#__PURE__*/React.createElement(FretboardView, fretboardProps), !isCompact && /*#__PURE__*/React.createElement("div", {
+    className: "text-[12px]"
+  }, "\uC9C0\uD310\uC758 \uC74C\uC744 \uB204\uB974\uBA74 \uC5EC\uAE30\uC5D0 \uC74C\uC774\uB984\xB7\uC904\xB7\uD504\uB81B\xB7\uB3C4\uC218\uAC00 \uD45C\uC2DC\uB3FC\uC694. \uC2A4\uD06C\uB864\uD574\uB3C4 \uACC4\uC18D \uBCF4\uC785\uB2C8\uB2E4.")), /*#__PURE__*/React.createElement(FretboardView, fretboardProps), !isCompact && /*#__PURE__*/React.createElement("div", {
     style: {
       color: theme.textMuted
     },
-    className: "flex flex-wrap items-center justify-between gap-2 text-[11px] pt-0.5"
-  }, /*#__PURE__*/React.createElement("span", null, "너트(N) 위 개방현과 1~24프렛을 눌러 위치를 확인하세요. (0번 프렛 열 없음)"), /*#__PURE__*/React.createElement("span", {
+    className: "flex flex-wrap items-center justify-between gap-2 text-[12px] pt-0.5"
+  }, /*#__PURE__*/React.createElement("span", null, "N \uCE78\uC740 \uAC1C\uBC29\uD604(0\uD504\uB81B)\uC774\uC5D0\uC694. \uC74C\uC744 \uB20C\uB7EC \uC704\uCE58\uB97C \uD655\uC778\uD574 \uBCF4\uC138\uC694."), /*#__PURE__*/React.createElement("span", {
     className: "font-mono"
-  }, positionBox.enabled ? `포지션 박스 ${activeBoxMin}–${activeBoxMax}F 강조 중 · ` : '', "Space: 블럭 반복 재생")));
+  }, positionBox.enabled ? `포지션 박스 ${activeBoxMin}–${activeBoxMax}F 강조 중 · ` : '', "Space: \uBE14\uB7ED \uBC18\uBCF5 \uC7AC\uC0DD")));
   const renderBlockPracticeBar = (isCompact = false) => /*#__PURE__*/React.createElement("section", {
     style: {
       backgroundColor: theme.surface,
@@ -4952,7 +5047,7 @@ function GuitarScaleWorkspaceApp() {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "repeat",
     className: "w-3.5 h-3.5"
-  })), "포지션 블럭"), /*#__PURE__*/React.createElement("div", {
+  })), "\uD3EC\uC9C0\uC158 \uBE14\uB7ED"), /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.inset
     },
@@ -4967,8 +5062,8 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: !positionBox.enabled ? theme.surface : 'transparent',
       color: !positionBox.enabled ? theme.text : theme.textMuted
     },
-    className: "px-2 py-1 rounded text-[11px] font-semibold cursor-pointer"
-  }, "전체"), /*#__PURE__*/React.createElement("button", {
+    className: "px-2 py-1 rounded text-[12px] font-semibold cursor-pointer"
+  }, "\uC804\uCCB4"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => {
       setBoxFormatMode('five-box');
@@ -4981,8 +5076,8 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: positionBox.enabled && boxFormatMode === 'five-box' ? theme.surface : 'transparent',
       color: positionBox.enabled && boxFormatMode === 'five-box' ? theme.text : theme.textMuted
     },
-    className: "px-2 py-1 rounded text-[11px] font-semibold cursor-pointer"
-  }, "5포지션"), /*#__PURE__*/React.createElement("button", {
+    className: "px-2 py-1 rounded text-[12px] font-semibold cursor-pointer"
+  }, "5\uD3EC\uC9C0\uC158"), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => {
       setBoxFormatMode('three-nps');
@@ -4995,7 +5090,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: positionBox.enabled && boxFormatMode === 'three-nps' ? theme.surface : 'transparent',
       color: positionBox.enabled && boxFormatMode === 'three-nps' ? theme.text : theme.textMuted
     },
-    className: "px-2 py-1 rounded text-[11px] font-semibold cursor-pointer"
+    className: "px-2 py-1 rounded text-[12px] font-semibold cursor-pointer"
   }, "3NPS")), /*#__PURE__*/React.createElement("div", {
     className: "flex items-center gap-1 overflow-x-auto pb-0.5"
   }, standardBoxes.map(box => {
@@ -5009,10 +5104,10 @@ function GuitarScaleWorkspaceApp() {
         borderColor: active ? theme.accentBorder : theme.border,
         color: active ? theme.accent : theme.textSub
       },
-      className: "shrink-0 px-2 py-1 rounded-md border text-[11px] font-semibold cursor-pointer flex items-center gap-1"
+      className: "shrink-0 px-2 py-1 rounded-md border text-[12px] font-semibold cursor-pointer flex items-center gap-1"
     }, /*#__PURE__*/React.createElement("span", null, box.name), /*#__PURE__*/React.createElement("span", {
-      className: "font-mono text-[10px] opacity-80"
-    }, box.start, "–", box.end));
+      className: "font-mono text-[11px] opacity-80"
+    }, box.start, "\u2013", box.end));
   })), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setShowCustomRange(v => !v),
@@ -5021,10 +5116,10 @@ function GuitarScaleWorkspaceApp() {
       borderColor: theme.border,
       color: theme.textSub
     },
-    className: "ml-auto px-2 py-1 rounded-md border text-[11px] font-medium cursor-pointer flex items-center gap-1"
+    className: "ml-auto px-2 py-1 rounded-md border text-[12px] font-medium cursor-pointer flex items-center gap-1"
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-mono"
-  }, activeBoxMin, "–", activeBoxMax, "F"), /*#__PURE__*/React.createElement(Icon, {
+  }, activeBoxMin, "\u2013", activeBoxMax, "F"), /*#__PURE__*/React.createElement(Icon, {
     name: "chevronDown",
     className: `w-3 h-3 transition-transform ${showCustomRange ? 'rotate-180' : ''}`
   }))), showCustomRange && /*#__PURE__*/React.createElement("div", {
@@ -5038,8 +5133,8 @@ function GuitarScaleWorkspaceApp() {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px]"
-  }, "시작"), /*#__PURE__*/React.createElement("input", {
+    className: "text-[12px]"
+  }, "\uC2DC\uC791"), /*#__PURE__*/React.createElement("input", {
     type: "range",
     min: "1",
     max: "24",
@@ -5064,8 +5159,8 @@ function GuitarScaleWorkspaceApp() {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px]"
-  }, "끝"), /*#__PURE__*/React.createElement("input", {
+    className: "text-[12px]"
+  }, "\uB05D"), /*#__PURE__*/React.createElement("input", {
     type: "range",
     min: "1",
     max: "24",
@@ -5103,7 +5198,7 @@ function GuitarScaleWorkspaceApp() {
     name: isBlockPlaying ? 'stop' : 'play',
     className: "w-3.5 h-3.5"
   }), /*#__PURE__*/React.createElement("span", null, isBlockPlaying ? '정지' : '블럭 반복 재생'), !isCompact && /*#__PURE__*/React.createElement("span", {
-    className: "font-mono text-[9.5px] opacity-75 ml-0.5 hidden sm:inline"
+    className: "font-mono text-[11px] opacity-75 ml-0.5 hidden sm:inline"
   }, "Space")), /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.inset
@@ -5116,7 +5211,7 @@ function GuitarScaleWorkspaceApp() {
       color: theme.text
     },
     className: "w-6 h-6 rounded hover:opacity-70 text-sm font-mono cursor-pointer"
-  }, "−"), /*#__PURE__*/React.createElement("span", {
+  }, "\u2212"), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.text
     },
@@ -5125,7 +5220,7 @@ function GuitarScaleWorkspaceApp() {
     style: {
       color: theme.textMuted
     },
-    className: "text-[10px] font-normal"
+    className: "text-[11px] font-normal"
   }, "BPM")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setBpm(b => Math.min(240, b + 2)),
@@ -5140,8 +5235,8 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: theme.inset,
       color: theme.textSub
     },
-    className: "h-8 px-2 rounded-lg font-mono text-[10.5px] font-bold cursor-pointer",
-    title: "탭 템포"
+    className: "h-8 px-2 rounded-lg font-mono text-[11.5px] font-bold cursor-pointer",
+    title: "\uD0ED \uD15C\uD3EC"
   }, "TAP"), /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.inset
@@ -5155,7 +5250,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: blockSubdivision === sub.id ? theme.surface : 'transparent',
       color: blockSubdivision === sub.id ? theme.text : theme.textMuted
     },
-    className: "px-2 h-7 rounded-md text-[11px] font-semibold cursor-pointer"
+    className: "px-2 h-7 rounded-md text-[12px] font-semibold cursor-pointer"
   }, sub.label))), /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.inset
@@ -5169,7 +5264,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: blockDirection === dir.id ? theme.surface : 'transparent',
       color: blockDirection === dir.id ? theme.text : theme.textMuted
     },
-    className: "px-2 h-7 rounded-md text-[11px] font-semibold cursor-pointer",
+    className: "px-2 h-7 rounded-md text-[12px] font-semibold cursor-pointer",
     title: dir.label
   }, isCompact ? dir.shortLabel : dir.label))), /*#__PURE__*/React.createElement("button", {
     type: "button",
@@ -5179,8 +5274,8 @@ function GuitarScaleWorkspaceApp() {
       borderColor: blockWithClick ? theme.playBorder : theme.border,
       color: blockWithClick ? theme.play : theme.textMuted
     },
-    className: "h-8 px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
-  }, "박자 클릭"), activeBoxMin === 1 && /*#__PURE__*/React.createElement("button", {
+    className: "h-8 px-2.5 rounded-lg border text-[12px] font-semibold cursor-pointer"
+  }, "\uBC15\uC790 \uD074\uB9AD"), activeBoxMin === 1 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setBlockIncludeOpen(v => !v),
     style: {
@@ -5188,12 +5283,12 @@ function GuitarScaleWorkspaceApp() {
       borderColor: blockIncludeOpen ? theme.goldBorder : theme.border,
       color: blockIncludeOpen ? theme.goldText : theme.textMuted
     },
-    className: "h-8 px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
-  }, "개방현 포함")), /*#__PURE__*/React.createElement("div", {
+    className: "h-8 px-2.5 rounded-lg border text-[12px] font-semibold cursor-pointer"
+  }, "\uAC1C\uBC29\uD604 \uD3EC\uD568")), /*#__PURE__*/React.createElement("div", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] font-mono tabular-nums ml-auto"
+    className: "text-[12px] font-mono tabular-nums ml-auto"
   }, isBlockPlaying && playingBlockNote ? /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.play
@@ -5204,7 +5299,7 @@ function GuitarScaleWorkspaceApp() {
     style: {
       backgroundColor: theme.play
     }
-  }), getMidiNoteLabel(playingBlockNote.midi, useFlats), " · ", playingBlockNote.stringNum, "번 ", playingBlockNote.isOpen ? '개방' : `${playingBlockNote.fret}F`, " (", playingBlockNote.stepIdx + 1, "/", playingBlockNote.totalSteps, ")") : /*#__PURE__*/React.createElement("span", null, "블럭 내 ", blockSequenceNotes.length, "음 · 정지할 때까지 반복"))));
+  }), getMidiNoteLabel(playingBlockNote.midi, useFlats), " \xB7 ", playingBlockNote.stringNum, "\uBC88 ", playingBlockNote.isOpen ? '개방' : `${playingBlockNote.fret}F`, " (", playingBlockNote.stepIdx + 1, "/", playingBlockNote.totalSteps, ")") : /*#__PURE__*/React.createElement("span", null, "\uBE14\uB7ED \uB0B4 ", blockSequenceNotes.length, "\uC74C \xB7 \uC815\uC9C0\uD560 \uB54C\uAE4C\uC9C0 \uBC18\uBCF5"))));
   const renderLayerManagerPanel = (isCompact = false) => /*#__PURE__*/React.createElement("section", {
     style: {
       backgroundColor: theme.surface,
@@ -5228,12 +5323,12 @@ function GuitarScaleWorkspaceApp() {
       color: theme.text
     },
     className: "text-[13.5px] font-bold"
-  }, "스케일 오버레이"), /*#__PURE__*/React.createElement("span", {
+  }, "\uC2A4\uCF00\uC77C \uC624\uBC84\uB808\uC774"), /*#__PURE__*/React.createElement("span", {
     style: {
       backgroundColor: theme.inset,
       color: theme.textMuted
     },
-    className: "font-mono text-[10.5px] px-1.5 py-0.5 rounded font-semibold"
+    className: "font-mono text-[11.5px] px-1.5 py-0.5 rounded font-semibold"
   }, layers.length, "/4"), hasSolo && /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleClearSolo,
@@ -5242,8 +5337,8 @@ function GuitarScaleWorkspaceApp() {
       borderColor: theme.goldBorder,
       color: theme.goldText
     },
-    className: "px-2 py-0.5 rounded border text-[10.5px] font-semibold cursor-pointer"
-  }, "솔로 해제")), /*#__PURE__*/React.createElement("button", {
+    className: "px-2 py-0.5 rounded border text-[11.5px] font-semibold cursor-pointer"
+  }, "\uC194\uB85C \uD574\uC81C")), /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: layers.length >= 4,
     onClick: handleAddLayer,
@@ -5255,14 +5350,14 @@ function GuitarScaleWorkspaceApp() {
   }, /*#__PURE__*/React.createElement(Icon, {
     name: "plus",
     className: "w-3.5 h-3.5"
-  }), /*#__PURE__*/React.createElement("span", null, "레이어 추가"))), /*#__PURE__*/React.createElement("div", {
+  }), /*#__PURE__*/React.createElement("span", null, "\uB808\uC774\uC5B4 \uCD94\uAC00"))), /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap items-center gap-1.5"
   }, /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] mr-0.5"
-  }, "추천 조합"), OVERLAY_RECIPES.map(rec => /*#__PURE__*/React.createElement("button", {
+    className: "text-[12px] mr-0.5"
+  }, "\uCD94\uCC9C \uC870\uD569"), OVERLAY_RECIPES.map(rec => /*#__PURE__*/React.createElement("button", {
     key: rec.name,
     type: "button",
     onClick: () => handleApplyRecipe(rec),
@@ -5270,7 +5365,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: theme.inset,
       color: theme.textSub
     },
-    className: "px-2.5 py-1 rounded-md text-[11px] font-medium cursor-pointer hover:opacity-80 transition",
+    className: "px-2.5 py-1 rounded-md text-[12px] font-medium cursor-pointer hover:opacity-80 transition",
     title: rec.desc
   }, rec.name))), /*#__PURE__*/React.createElement("div", {
     className: "space-y-2.5"
@@ -5309,7 +5404,7 @@ function GuitarScaleWorkspaceApp() {
       style: {
         color: theme.textMuted
       },
-      className: "font-mono text-[10.5px] font-bold w-4"
+      className: "font-mono text-[11.5px] font-bold w-4"
     }, "L", idx + 1), isPickerOpen && /*#__PURE__*/React.createElement("div", {
       style: {
         backgroundColor: theme.surface,
@@ -5386,8 +5481,8 @@ function GuitarScaleWorkspaceApp() {
         borderColor: isPlayingThis ? theme.danger : theme.playBorder,
         color: isPlayingThis ? '#FFFFFF' : theme.play
       },
-      className: "h-8 px-2.5 rounded-lg border text-[11px] font-semibold flex items-center gap-1 cursor-pointer",
-      title: "스케일 상·하행 미리듣기"
+      className: "h-8 px-2.5 rounded-lg border text-[12px] font-semibold flex items-center gap-1 cursor-pointer",
+      title: "\uC2A4\uCF00\uC77C \uC0C1\xB7\uD558\uD589 \uBBF8\uB9AC\uB4E3\uAE30"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: isPlayingThis ? 'stop' : 'play',
       className: "w-3 h-3"
@@ -5399,8 +5494,8 @@ function GuitarScaleWorkspaceApp() {
         borderColor: layer.solo ? theme.goldBorder : 'transparent',
         color: layer.solo ? theme.goldText : theme.textSub
       },
-      className: "w-8 h-8 rounded-lg border font-mono text-[11px] font-bold cursor-pointer",
-      title: "솔로 보기 (S)"
+      className: "w-8 h-8 rounded-lg border font-mono text-[12px] font-bold cursor-pointer",
+      title: "\uC194\uB85C \uBCF4\uAE30 (S)"
     }, "S"), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => handleUpdateLayer(layer.id, {
@@ -5411,7 +5506,7 @@ function GuitarScaleWorkspaceApp() {
         color: layer.visible ? theme.text : theme.textMuted
       },
       className: "w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer",
-      title: "표시 / 숨김"
+      title: "\uD45C\uC2DC / \uC228\uAE40"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: layer.visible ? 'eye' : 'eyeOff',
       className: "w-3.5 h-3.5"
@@ -5424,7 +5519,7 @@ function GuitarScaleWorkspaceApp() {
         color: theme.textSub
       },
       className: "w-8 h-8 rounded-lg flex items-center justify-center disabled:opacity-30 cursor-pointer",
-      title: "레이어 삭제"
+      title: "\uB808\uC774\uC5B4 \uC0AD\uC81C"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "trash",
       className: "w-3.5 h-3.5"
@@ -5441,9 +5536,12 @@ function GuitarScaleWorkspaceApp() {
           borderColor: isNowPlaying ? theme.play : isRoot ? lt.bg : theme.border,
           color: isNowPlaying ? '#FFFFFF' : isRoot ? theme.text : theme.textSub
         },
-        className: "border rounded px-1.5 py-0.5 font-mono text-[10.5px] font-semibold inline-flex items-baseline gap-0.5 transition-colors"
+        className: "border rounded px-1.5 py-0.5 font-mono text-[11.5px] font-semibold inline-flex items-baseline gap-0.5 transition-colors"
       }, /*#__PURE__*/React.createElement("span", null, getNoteName(pc, useFlats)), /*#__PURE__*/React.createElement("span", {
-        className: "text-[9px] opacity-65"
+        "aria-hidden": "true",
+        className: "opacity-35"
+      }, "\xB7"), /*#__PURE__*/React.createElement("span", {
+        className: "text-[11px] opacity-75"
       }, getScaleIntervalDisplay(layer.scaleId, iv)));
     })));
   })));
@@ -5470,12 +5568,12 @@ function GuitarScaleWorkspaceApp() {
       color: theme.text
     },
     className: "text-[13.5px] font-bold"
-  }, "공통음 & 이론 분석")), /*#__PURE__*/React.createElement("span", {
+  }, "\uACF5\uD1B5\uC74C & \uC774\uB860 \uBD84\uC11D")), /*#__PURE__*/React.createElement("span", {
     style: {
       color: theme.textMuted
     },
-    className: "text-[11px] font-mono"
-  }, "활성 ", visibleLayers.length, "개")), visibleLayers.length >= 2 && /*#__PURE__*/React.createElement("div", {
+    className: "text-[12px] font-mono"
+  }, "\uD65C\uC131 ", visibleLayers.length, "\uAC1C")), visibleLayers.length >= 2 && /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.goldSoft,
       borderColor: theme.goldBorder
@@ -5488,7 +5586,7 @@ function GuitarScaleWorkspaceApp() {
       color: theme.goldText
     },
     className: "text-xs font-bold"
-  }, "공통 타겟 노트 (", analysisData.sharedNotes.length, "음)"), /*#__PURE__*/React.createElement("div", {
+  }, "\uACF5\uD1B5 \uD0C0\uAC9F \uB178\uD2B8 (", analysisData.sharedNotes.length, "\uC74C)"), /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.surface
     },
@@ -5510,13 +5608,13 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: overlayFilter === f.id ? theme.accentSoft : 'transparent',
       color: overlayFilter === f.id ? theme.accent : theme.textMuted
     },
-    className: "px-1.5 py-0.5 rounded text-[10px] font-semibold cursor-pointer"
+    className: "px-1.5 py-0.5 rounded text-[11px] font-semibold cursor-pointer"
   }, f.label)))), analysisData.sharedNotes.length === 0 ? /*#__PURE__*/React.createElement("p", {
     style: {
       color: theme.textSub
     },
     className: "text-xs"
-  }, "겹치는 공통음이 없습니다.") : /*#__PURE__*/React.createElement("div", {
+  }, "\uACB9\uCE58\uB294 \uACF5\uD1B5\uC74C\uC774 \uC5C6\uC2B5\uB2C8\uB2E4.") : /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap gap-1.5"
   }, analysisData.sharedNotes.map(({
     pc
@@ -5533,7 +5631,7 @@ function GuitarScaleWorkspaceApp() {
       color: theme.textMuted
     },
     className: "text-xs py-4 text-center"
-  }, "표시 중인 스케일 레이어가 없습니다.") : /*#__PURE__*/React.createElement("div", {
+  }, "\uD45C\uC2DC \uC911\uC778 \uC2A4\uCF00\uC77C \uB808\uC774\uC5B4\uAC00 \uC5C6\uC2B5\uB2C8\uB2E4.") : /*#__PURE__*/React.createElement("div", {
     className: "space-y-2"
   }, visibleLayers.map((layer, idx) => {
     const lt = getLayerTheme(layer, idx);
@@ -5570,9 +5668,9 @@ function GuitarScaleWorkspaceApp() {
       style: {
         color: theme.textMuted
       },
-      className: "font-mono text-[10.5px] shrink-0"
-    }, sc.intervals.length, "음")), /*#__PURE__*/React.createElement("div", {
-      className: "flex flex-wrap gap-1.5 font-mono text-[11px]"
+      className: "font-mono text-[11.5px] shrink-0"
+    }, sc.intervals.length, "\uC74C")), /*#__PURE__*/React.createElement("div", {
+      className: "flex flex-wrap gap-1.5 font-mono text-[12px]"
     }, sc.intervals.map(iv => /*#__PURE__*/React.createElement("span", {
       key: iv,
       style: {
@@ -5580,16 +5678,22 @@ function GuitarScaleWorkspaceApp() {
         fontWeight: iv === 0 ? 700 : 500
       }
     }, getNoteName((layer.root + iv) % 12, useFlats), /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true",
       style: {
-        color: theme.textMuted
+        opacity: 0.4
       },
-      className: "text-[9.5px] ml-0.5"
-    }, getScaleIntervalDisplay(layer.scaleId, iv))))), uniquePcs.length > 0 && /*#__PURE__*/React.createElement("div", {
+      className: "mx-0.5"
+    }, "\xB7"), /*#__PURE__*/React.createElement("span", {
       style: {
         color: theme.textMuted
       },
       className: "text-[11px]"
-    }, "고유 색채음:", ' ', /*#__PURE__*/React.createElement("span", {
+    }, getScaleIntervalDisplay(layer.scaleId, iv))))), uniquePcs.length > 0 && /*#__PURE__*/React.createElement("div", {
+      style: {
+        color: theme.textMuted
+      },
+      className: "text-[12px]"
+    }, "\uACE0\uC720 \uC0C9\uCC44\uC74C:", ' ', /*#__PURE__*/React.createElement("span", {
       style: {
         color: theme.text
       },
@@ -5638,7 +5742,7 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: isMetroPlaying ? theme.playSoft : theme.inset,
         color: isMetroPlaying ? theme.play : theme.textSub
       },
-      className: "px-2 h-7 rounded-md font-mono text-[10.5px] font-bold flex items-center gap-1 cursor-pointer"
+      className: "px-2 h-7 rounded-md font-mono text-[11.5px] font-bold flex items-center gap-1 cursor-pointer"
     }, /*#__PURE__*/React.createElement("span", {
       className: "w-1.5 h-1.5 rounded-full",
       style: {
@@ -5656,8 +5760,8 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: mobileTab === 'theory' ? theme.activePillBg : theme.inset,
         color: mobileTab === 'theory' ? theme.activePillText : theme.textSub
       },
-      className: "px-2 h-7 rounded-md text-[10.5px] font-semibold cursor-pointer"
-    }, "이론"), /*#__PURE__*/React.createElement("button", {
+      className: "px-2 h-7 rounded-md text-[11.5px] font-semibold cursor-pointer"
+    }, "\uC774\uB860"), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => {
         setMobileTab(p => p === 'guide' ? 'board' : 'guide');
@@ -5669,8 +5773,8 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: mobileTab === 'guide' ? theme.activePillBg : theme.inset,
         color: mobileTab === 'guide' ? theme.activePillText : theme.textSub
       },
-      className: "px-2 h-7 rounded-md text-[10.5px] font-semibold cursor-pointer"
-    }, "가이드"), /*#__PURE__*/React.createElement("button", {
+      className: "px-2 h-7 rounded-md text-[11.5px] font-semibold cursor-pointer"
+    }, "\uAC00\uC774\uB4DC"), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => setColorMode(m => m === 'light' ? 'dark' : 'light'),
       style: {
@@ -5678,7 +5782,7 @@ function GuitarScaleWorkspaceApp() {
         color: theme.textSub
       },
       className: "w-7 h-7 rounded-md flex items-center justify-center cursor-pointer",
-      title: "테마 전환"
+      title: "\uD14C\uB9C8 \uC804\uD658"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: colorMode === 'light' ? 'moon' : 'sun',
       className: "w-3.5 h-3.5"
@@ -5708,7 +5812,7 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: instrument === inst.id ? theme.surface : 'transparent',
         color: instrument === inst.id ? theme.text : theme.textMuted
       },
-      className: "flex-1 py-1 rounded-md text-[11px] font-semibold cursor-pointer"
+      className: "flex-1 py-1 rounded-md text-[12px] font-semibold cursor-pointer"
     }, inst.label))))), /*#__PURE__*/React.createElement("main", {
       className: "p-2.5 space-y-2.5"
     }, mobileTab === 'board' && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("section", {
@@ -5727,7 +5831,7 @@ function GuitarScaleWorkspaceApp() {
         borderColor: useFlats ? theme.goldBorder : theme.border,
         color: useFlats ? theme.goldText : theme.text
       },
-      className: "shrink-0 px-2 py-1 rounded-md border font-mono text-[10.5px] font-bold cursor-pointer"
+      className: "shrink-0 px-2 py-1 rounded-md border font-mono text-[11.5px] font-bold cursor-pointer"
     }, useFlats ? '♭' : '♯'), /*#__PURE__*/React.createElement("div", {
       style: {
         backgroundColor: theme.inset
@@ -5750,7 +5854,7 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: labelMode === m.id ? theme.surface : 'transparent',
         color: labelMode === m.id ? theme.text : theme.textMuted
       },
-      className: "px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer"
+      className: "px-2 py-1 rounded text-[11.5px] font-semibold cursor-pointer"
     }, m.label))), /*#__PURE__*/React.createElement("div", {
       style: {
         backgroundColor: theme.inset
@@ -5773,7 +5877,7 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: overlayFilter === f.id ? theme.accentSoft : 'transparent',
         color: overlayFilter === f.id ? theme.accent : theme.textMuted
       },
-      className: "px-2 py-1 rounded text-[10.5px] font-semibold cursor-pointer"
+      className: "px-2 py-1 rounded text-[11.5px] font-semibold cursor-pointer"
     }, f.label))), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => setHighlightRoot(v => !v),
@@ -5781,7 +5885,7 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: highlightRoot ? theme.accentSoft : theme.inset,
         color: highlightRoot ? theme.accent : theme.textMuted
       },
-      className: "shrink-0 px-2 py-1 rounded-md text-[10.5px] font-bold cursor-pointer"
+      className: "shrink-0 px-2 py-1 rounded-md text-[11.5px] font-bold cursor-pointer"
     }, "R"), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => setLeftHanded(v => !v),
@@ -5789,14 +5893,14 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: leftHanded ? theme.activePillBg : theme.inset,
         color: leftHanded ? theme.activePillText : theme.textMuted
       },
-      className: "shrink-0 px-2 py-1 rounded-md text-[10.5px] font-semibold cursor-pointer"
-    }, "왼손")), /*#__PURE__*/React.createElement("div", {
-      className: "flex items-center gap-1.5 overflow-x-auto text-[10.5px]"
+      className: "shrink-0 px-2 py-1 rounded-md text-[11.5px] font-semibold cursor-pointer"
+    }, "\uC67C\uC190")), /*#__PURE__*/React.createElement("div", {
+      className: "flex items-center gap-1.5 overflow-x-auto text-[11.5px]"
     }, visibleLayers.length === 0 ? /*#__PURE__*/React.createElement("span", {
       style: {
         color: theme.textMuted
       }
-    }, "표시 중인 스케일 없음 — 하단 '스케일' 탭에서 확인") : visibleLayers.map((l, idx) => {
+    }, "\uD45C\uC2DC \uC911\uC778 \uC2A4\uCF00\uC77C \uC5C6\uC74C \u2014 \uD558\uB2E8 '\uC2A4\uCF00\uC77C' \uD0ED\uC5D0\uC11C \uD655\uC778") : visibleLayers.map((l, idx) => {
       const lt = getLayerTheme(l, idx);
       return /*#__PURE__*/React.createElement("span", {
         key: l.id,
@@ -5876,7 +5980,7 @@ function GuitarScaleWorkspaceApp() {
       style: {
         color: theme.textMuted
       },
-      className: "font-mono text-[11px] truncate"
+      className: "font-mono text-[12px] truncate"
     }, lastNoteMeta.intervalText)), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => {
@@ -5887,7 +5991,7 @@ function GuitarScaleWorkspaceApp() {
         backgroundColor: offscreenDir ? theme.accent : theme.inset,
         color: offscreenDir ? '#FFFFFF' : theme.text
       },
-      className: "px-2.5 py-1 rounded-md text-[11px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
+      className: "px-2.5 py-1 rounded-md text-[12px] font-semibold flex items-center gap-1 cursor-pointer shrink-0"
     }, /*#__PURE__*/React.createElement(Icon, {
       name: "crosshair",
       className: "w-3 h-3"
@@ -5895,8 +5999,8 @@ function GuitarScaleWorkspaceApp() {
       style: {
         color: theme.textMuted
       },
-      className: "text-[11px]"
-    }, "지판의 음을 누르면 위치와 도수가 표시됩니다")), /*#__PURE__*/React.createElement("nav", {
+      className: "text-[12px]"
+    }, "\uC9C0\uD310\uC758 \uC74C\uC744 \uB204\uB974\uBA74 \uC704\uCE58\uC640 \uB3C4\uC218\uAC00 \uD45C\uC2DC\uB429\uB2C8\uB2E4")), /*#__PURE__*/React.createElement("nav", {
       style: {
         backgroundColor: theme.surface,
         borderColor: theme.border
@@ -5937,7 +6041,7 @@ function GuitarScaleWorkspaceApp() {
           color: active ? theme.accent : theme.textMuted,
           borderTopColor: active ? theme.accent : 'transparent'
         },
-        className: "flex flex-col items-center justify-center gap-0.5 text-[10px] font-semibold border-t-2 cursor-pointer transition"
+        className: "flex flex-col items-center justify-center gap-0.5 text-[11px] font-semibold border-t-2 cursor-pointer transition"
       }, /*#__PURE__*/React.createElement(Icon, {
         name: tab.icon,
         className: "w-4 h-4"
@@ -5966,11 +6070,11 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: theme.surface,
       borderColor: theme.border
     },
-    className: "sticky top-0 z-40 border-b px-6"
+    className: "sticky top-0 z-40 border-b px-4 lg:px-6"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "max-w-[1440px] mx-auto h-14 flex items-center justify-between gap-4"
+    className: "max-w-[1440px] mx-auto min-h-[56px] flex flex-wrap items-center justify-between gap-x-4"
   }, /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-7 h-full"
+    className: "flex items-center gap-4 lg:gap-7 h-14"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setDesktopPage('workspace'),
@@ -5988,7 +6092,7 @@ function GuitarScaleWorkspaceApp() {
       fontWeight: 900
     }
   }, "FretBoards")), /*#__PURE__*/React.createElement("nav", {
-    className: "flex items-center gap-5 h-full"
+    className: "flex items-center gap-3.5 lg:gap-5 h-full"
   }, [{
     id: 'workspace',
     label: '지판'
@@ -6011,10 +6115,10 @@ function GuitarScaleWorkspaceApp() {
         color: active ? theme.text : theme.textMuted,
         borderBottomColor: active ? theme.accent : 'transparent'
       },
-      className: `h-full px-0.5 text-[13px] border-b-2 cursor-pointer transition ${active ? 'font-bold' : 'font-medium hover:opacity-80'}`
+      className: `h-full px-0.5 text-[13px] whitespace-nowrap border-b-2 cursor-pointer transition ${active ? 'font-bold' : 'font-medium hover:opacity-80'}`
     }, navItem.label);
   }))), /*#__PURE__*/React.createElement("div", {
-    className: "flex items-center gap-2.5"
+    className: "flex flex-wrap items-center justify-end gap-2 lg:gap-2.5 py-2 lg:py-0"
   }, /*#__PURE__*/React.createElement("div", {
     style: {
       backgroundColor: theme.inset
@@ -6028,7 +6132,7 @@ function GuitarScaleWorkspaceApp() {
       backgroundColor: instrument === inst.id ? theme.surface : 'transparent',
       color: instrument === inst.id ? theme.text : theme.textMuted
     },
-    className: "px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition"
+    className: "px-2 lg:px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition whitespace-nowrap"
   }, inst.label))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setIsMetroPlaying(v => !v),
@@ -6037,8 +6141,8 @@ function GuitarScaleWorkspaceApp() {
       borderColor: isMetroPlaying ? theme.playBorder : 'transparent',
       color: isMetroPlaying ? theme.play : theme.textSub
     },
-    className: "h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer",
-    title: "독립 메트로놈 시작/정지"
+    className: "h-8 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap",
+    title: "\uB3C5\uB9BD \uBA54\uD2B8\uB85C\uB188 \uC2DC\uC791/\uC815\uC9C0"
   }, /*#__PURE__*/React.createElement("span", {
     className: "w-2 h-2 rounded-full",
     style: {
@@ -6066,12 +6170,12 @@ function GuitarScaleWorkspaceApp() {
       color: muted ? theme.danger : theme.textSub
     },
     className: "w-8 h-8 rounded-lg flex items-center justify-center cursor-pointer",
-    title: "음소거 전환"
+    title: "\uC74C\uC18C\uAC70 \uC804\uD658"
   }, /*#__PURE__*/React.createElement(Icon, {
     name: muted ? 'mute' : 'volume',
     className: "w-4 h-4"
   }))))), /*#__PURE__*/React.createElement("main", {
-    className: "max-w-[1440px] mx-auto px-6 py-5 space-y-4"
+    className: "max-w-[1440px] mx-auto px-4 lg:px-6 py-5 space-y-4"
   }, desktopPage === 'workspace' ? /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-col md:flex-row md:items-center justify-between gap-3"
   }, /*#__PURE__*/React.createElement("div", {
@@ -6105,8 +6209,8 @@ function GuitarScaleWorkspaceApp() {
       borderColor: theme.accentBorder,
       color: theme.accent
     },
-    className: "border rounded-full px-2.5 py-1 font-mono text-[11px] font-bold"
-  }, "BOX ", activeBoxMin, "–", activeBoxMax, "F"))), showWsPanel('tuning') && renderTuningAndOptionsPanel(false), renderFretboardCard(false), showWsPanel('box') && renderBlockPracticeBar(false), (showWsPanel('layers') || showWsPanel('analysis')) && /*#__PURE__*/React.createElement("div", {
+    className: "border rounded-full px-2.5 py-1 font-mono text-[12px] font-bold"
+  }, "BOX ", activeBoxMin, "\u2013", activeBoxMax, "F"))), showWsPanel('tuning') && renderTuningAndOptionsPanel(false), renderFretboardCard(false), showWsPanel('box') && renderBlockPracticeBar(false), (showWsPanel('layers') || showWsPanel('analysis')) && /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-1 lg:grid-cols-12 gap-4 items-start"
   }, showWsPanel('layers') && /*#__PURE__*/React.createElement("div", {
     className: workspaceSection === 'all' ? 'lg:col-span-7' : 'lg:col-span-12'
