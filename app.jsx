@@ -2623,8 +2623,165 @@ function ScaleTheoryPage({
  * 10. 워크스페이스 사용 가이드 페이지
  * ========================================================================
  */
+
+/**
+ * 가이드 > 화면별 사용법 데이터 (패널마다 버튼 하나하나의 역할)
+ */
+const GUIDE_MANUAL = [
+  {
+    id: 'topbar',
+    title: '상단 바',
+    where: '모든 화면 맨 위',
+    summary: '페이지 이동, 악기 선택, 메트로놈, 테마, 음소거를 다룹니다.',
+    items: [
+      ['지판 · 테크닉 · 이론 · 가이드', '페이지를 전환합니다. 지판에서 만든 설정(레이어·튜닝·박스)은 다른 페이지에 다녀와도 그대로 유지됩니다.'],
+      ['6현 기타 · 4현 베이스 · 5현 베이스', '악기를 바꿉니다. 튜닝은 그 악기의 표준 튜닝으로 돌아가고 선택한 음은 해제되지만, 스케일 레이어는 유지되고 포지션 박스는 새 튜닝에 맞게 다시 계산됩니다.'],
+      ['● 100 BPM', '독립 메트로놈을 켜고 끕니다. 점이 박자마다 깜빡이고 4박의 첫 박은 다른 색으로 표시됩니다. 템포는 포지션 블럭의 BPM과 같은 값을 씁니다.'],
+      ['달 / 해 아이콘', '라이트 · 다크 테마를 바꿉니다. 선택은 브라우저에 저장되어 다음 방문 때도 유지됩니다.'],
+      ['스피커 아이콘', '앱 전체 소리를 끕니다(메트로놈, 블럭 재생, 패턴 듣기, 클릭 소리 모두). 빨간 아이콘이면 음소거 상태입니다.']
+    ]
+  },
+  {
+    id: 'sections',
+    title: '섹션 선택 드롭다운',
+    where: '지판 페이지 상단 (PC)',
+    summary: '많은 패널 중 지금 필요한 것만 골라 보는 메뉴입니다.',
+    items: [
+      ['전체 보기', '튜닝, 지판, 포지션 블럭, 스케일 오버레이, 분석 패널을 모두 펼칩니다. 기본값입니다.'],
+      ['지판만 집중 보기', '다른 패널을 접고 지판만 크게 봅니다. 연습 중 화면을 단순하게 쓰고 싶을 때 좋습니다.'],
+      ['개별 패널', '오버레이 · 포지션 박스 · 튜닝 · 분석 중 하나만 지판과 함께 봅니다.'],
+      ['‹ › 화살표', '드롭다운 옆 화살표로 섹션을 순서대로 넘깁니다.'],
+      ['오른쪽 색 칩', '지금 켜진 스케일 레이어와 강조 중인 박스 범위(BOX 5–8F)를 요약해서 보여줍니다.']
+    ]
+  },
+  {
+    id: 'tuning',
+    title: '튜닝 & 표시 옵션',
+    where: '지판 위 첫 번째 패널',
+    summary: '줄 음정과 지판에 음을 어떻게 표시할지 정합니다.',
+    items: [
+      ['튜닝 프리셋', 'Standard, Drop D, 반음 내림, Open G, DADGAD 등 악기별 프리셋을 고릅니다. 고르는 즉시 지판 전체가 다시 계산됩니다.'],
+      ['−1 / +1', '모든 줄을 한꺼번에 반음씩 내리거나 올립니다. 악기 음역 한계에 닿으면 더 이상 움직이지 않고 안내가 뜹니다.'],
+      ['줄별 − / +', '한 줄만 반음씩 조정합니다. 프리셋과 달라지면 이름이 "커스텀 튜닝"으로 바뀝니다.'],
+      ['♯ 샵 표기 / ♭ 플랫 표기', 'F# ↔ Gb처럼 임시표가 붙는 음의 이름 표기만 바꿉니다. 위치와 소리는 같습니다.'],
+      ['음이름 · 도수 · 점', '마커 안에 무엇을 쓸지 고릅니다. 음이름(C, D…), 도수(R, b3, 5…), 점(글자 없이 위치만). 도수 모드는 스케일 모양을 외울 때 특히 유용합니다.'],
+      ['전체 · 공통음 · 차이음', '레이어가 2개 이상일 때 어떤 음을 보일지 고릅니다. 전체 = 모든 레이어의 음, 공통음 = 두 개 이상 레이어에 겹치는 음만, 차이음 = 한 레이어에만 있는 음만(그 스케일의 고유 색채음).'],
+      ['R 강조', '루트음을 굵은 테두리의 둥근 사각형으로 강조합니다. 끄면 루트도 일반 원으로 표시됩니다.'],
+      ['왼손', '지판을 좌우로 뒤집어 왼손잡이 시점으로 보여줍니다. 튜닝 칸이 오른쪽으로 갑니다.']
+    ]
+  },
+  {
+    id: 'board',
+    title: '지판',
+    where: '화면 가운데',
+    summary: '스케일 음이 1~24프렛과 개방현(N) 위에 표시됩니다.',
+    items: [
+      ['음 누르기', '누른 음의 음이름 · 줄 · 프렛 · 도수가 지판 위 정보 칸에 고정 표시됩니다. 같은 이름의 다른 옥타브 위치는 점선 테두리로 함께 보입니다.'],
+      ['빈칸 누르기', '스케일에 없는 칸도 누를 수 있습니다. 마우스를 올리면 그 자리의 음이름이 살짝 보이고, 누르면 정보 칸에 표시됩니다.'],
+      ['위치 보기 / X', '정보 칸의 "위치 보기"는 선택한 음이 화면 밖에 있을 때 그 위치로 스크롤합니다. X는 선택을 해제합니다.'],
+      ['클릭 소리 켬 / 끔', '켜면 음을 누를 때마다 그 음이 울립니다. 기본은 꺼짐이며 선택은 저장됩니다.'],
+      ['2단(12+12) / 한 줄', '2단은 1~12프렛과 13~24프렛을 위아래 두 줄로 나눠 스크롤 없이 전체를 봅니다. 한 줄은 실제 지판처럼 가로로 이어지고 좌우로 스크롤합니다. 화면이 좁으면(1200px 미만) 자동으로 2단이 됩니다.'],
+      ['로즈우드 / 메이플', '지판 나무 색을 바꿉니다. 메이플은 밝은 지판이라 밝은 방에서 보기 편합니다.'],
+      ['이동 1F · 5F · 9F …', '한 줄 보기에서 해당 프렛 근처로 바로 스크롤합니다.'],
+      ['줄 이름 드롭다운 (E4 ▾)', '지판 왼쪽(왼손 모드면 오른쪽)에서 그 줄의 개방현 음정을 직접 고릅니다. 줄별 − / + 와 같은 기능입니다.'],
+      ['N 칸', '너트 위 개방현(0프렛)입니다. 0프렛 칸을 따로 두지 않고 너트 위에 바로 표시합니다.'],
+      ['흐려진 음', '포지션 박스를 고르면 박스 범위 밖의 음은 흐리게, 범위 안은 진하게 보이고 프렛 번호 칸도 강조됩니다.']
+    ]
+  },
+  {
+    id: 'box',
+    title: '포지션 블럭 & 반복 재생',
+    where: '지판 바로 아래 패널',
+    summary: '연습할 손 위치(박스)를 고르고, 그 안의 음을 박자에 맞춰 무한 반복합니다.',
+    items: [
+      ['전체 · 5포지션 · 3NPS', '전체는 박스를 끄고 지판 전체를 보여줍니다. 5포지션은 펜타토닉식 3~5프렛 박스, 3NPS는 줄마다 3음씩 치는 넓은 박스입니다.'],
+      ['Box / Pos 버튼', '첫 번째 레이어(L1)의 루트와 스케일 기준으로 계산된 박스입니다. 같은 모양이 12프렛마다 반복되기 때문에 같은 이름이 두 번 나올 수 있고, 옆의 프렛 범위로 구분합니다. "N–3"처럼 N으로 시작하면 개방현을 포함한 오픈 포지션입니다.'],
+      ['범위 드롭다운 (5–8F ▾)', '시작 · 끝 프렛을 직접 정합니다. 정해진 박스에 없는 구간을 연습할 때 씁니다.'],
+      ['블럭 반복 재생 · Space', '박스 안의 음을 한 음씩 정지할 때까지 반복합니다. 지금 울리는 음은 지판에서 초록색으로 커집니다. 박스를 고르지 않은 상태(전체)에서는 재생되지 않습니다.'],
+      ['− BPM + · TAP', '−/+는 2 BPM씩 조절합니다(40~240). TAP은 원하는 박자에 맞춰 2번 이상 누르면 그 간격으로 템포를 맞춥니다.'],
+      ['4분 · 8분 · 3연 · 16분', '한 박에 몇 음을 칠지 정합니다(1음 · 2음 · 3음 · 4음). BPM은 그대로 두고 비트만 올려 속도를 단계적으로 높일 수 있습니다.'],
+      ['↑ 상행 · ↓ 하행 · ↑↓ 왕복', '박스 안의 음을 낮은 음부터 올라갈지, 높은 음부터 내려올지, 오르내릴지 고릅니다.'],
+      ['박자 클릭', '블럭 재생 중에 메트로놈 클릭을 함께 울립니다. 끄면 음만 들립니다.'],
+      ['개방현 포함', '박스가 1프렛(또는 N)에서 시작할 때만 나타납니다. 켜면 개방현도 재생 순서에 들어갑니다.'],
+      ['블럭 내 N음', '지금 설정으로 재생될 음의 개수입니다. 공통음 · 차이음 필터를 켜면 보이는 음만 재생되어 개수가 줄어듭니다.']
+    ]
+  },
+  {
+    id: 'layers',
+    title: '스케일 오버레이',
+    where: '포지션 블럭 아래 왼쪽 (모바일: 스케일 탭)',
+    summary: '최대 4개의 스케일을 색깔별로 겹쳐 비교합니다.',
+    items: [
+      ['레이어 추가', '새 스케일 레이어를 만듭니다. 최대 4개까지입니다(제목 옆 2/4 표시).'],
+      ['추천 조합', '자주 비교하는 두 스케일(예: A 마이너 펜타 + 도리안)을 한 번에 세팅합니다. 기존 레이어는 이 조합으로 바뀝니다.'],
+      ['색 동그라미', '눌러서 레이어 색을 바꿉니다. 팔레트 밖을 누르거나 Esc로 닫습니다.'],
+      ['루트 · 스케일 선택', '레이어의 기준음(A, C…)과 스케일 종류(마이너 펜타, 도리안, 하모닉 마이너 등)를 고릅니다.'],
+      ['▶ 재생', '그 스케일을 루트부터 한 옥타브 올라갔다 내려오며 들려줍니다. 다시 누르면 멈춥니다.'],
+      ['S (솔로)', '이 레이어만 지판에 보입니다. 다시 누르면 모든 레이어가 돌아옵니다.'],
+      ['눈 아이콘', '이 레이어를 잠시 숨기거나 다시 보입니다. 설정은 그대로 남습니다.'],
+      ['휴지통', '레이어를 삭제합니다.'],
+      ['구성음 칩 (C · b3)', '레이어의 음이름과 도수를 나란히 보여줍니다. 블럭 재생 중에는 지금 울리는 음의 칩이 초록색으로 바뀝니다.'],
+      ['L1이 기준', '맨 위 레이어(L1)가 포지션 박스 계산의 기준입니다. 박스 기준을 바꾸려면 L1의 루트 · 스케일을 바꾸세요.']
+    ]
+  },
+  {
+    id: 'analysis',
+    title: '공통음 & 이론 분석',
+    where: '포지션 블럭 아래 오른쪽 (모바일: 분석 탭)',
+    summary: '켜진 레이어들을 비교해 솔로의 기준이 될 음을 찾아줍니다.',
+    items: [
+      ['공통 타겟 노트', '보이는 모든 레이어에 공통으로 들어 있는 음입니다. 스케일을 바꿔 가며 연주할 때 안전하게 착지할 수 있는 음입니다.'],
+      ['전체 · 공통 · 차이', '튜닝 패널의 표시 필터와 같은 버튼입니다. 여기서 바꿔도 지판 표시가 함께 바뀝니다.'],
+      ['레이어별 구성음', '각 레이어의 음이름과 도수를 루트부터 순서대로 보여줍니다.'],
+      ['고유 색채음', '그 레이어에만 있는 음입니다. 예: A 마이너 펜타 대비 A 도리안의 고유 색채음은 B와 F#입니다. 이 음을 강조하면 그 스케일 특유의 분위기가 납니다.']
+    ]
+  },
+  {
+    id: 'pages',
+    title: '테크닉 · 이론 페이지',
+    where: '상단 메뉴',
+    summary: '주법 연습과 스케일 이론을 지판과 연결해서 공부합니다.',
+    items: [
+      ['테크닉: 전체 · 기타 · 베이스', '악기에 맞는 테크닉만 걸러 봅니다.'],
+      ['테크닉: 탭 악보와 팁', '각 테크닉의 연습 탭과 핵심 요령 3가지를 보여줍니다.'],
+      ['테크닉: 패턴 듣기', '탭 악보의 음을 현재 BPM으로 들려줍니다.'],
+      ['테크닉: 지판에서 연습 →', '그 테크닉에 맞는 스케일 · 박스 범위 · 권장 BPM을 세팅하고 지판으로 이동합니다. 베이스 전용 테크닉이면 베이스로, 기타 전용이면 기타로 바꿔 줍니다.'],
+      ['테크닉: 체크', '연습을 마친 항목에 완료 표시를 합니다. 완료 개수(예: 3/8)는 브라우저에 저장됩니다.'],
+      ['이론: 기준 키 · ♯/♭', '오른쪽 위에서 기준 키를 바꾸면 도수표와 스케일 사전이 그 키로 다시 표시됩니다.'],
+      ['이론: 4개 섹션', '♯/♭ 표기 원리, 12반음 도수표, 스케일별 도수 사전(검색 · 카테고리 필터), 계열별 도수 비교표로 구성됩니다.'],
+      ['이론: 듣기 · 지판에 적용 →', '스케일 사전에서 그 스케일을 들어보거나, 지판의 첫 레이어로 바로 적용합니다.']
+    ]
+  },
+  {
+    id: 'mobile',
+    title: '모바일 화면',
+    where: '휴대폰 (폭 768px 미만)',
+    summary: '같은 기능을 한 손으로 쓰기 좋게 탭으로 나눴습니다.',
+    items: [
+      ['아래 탭: 지판 · 스케일 · 튜닝 · 분석 · 테크닉', '화면 아래 탭으로 패널을 오갑니다. 스케일 = 오버레이, 튜닝 = 튜닝 & 표시 옵션, 분석 = 공통음 분석입니다.'],
+      ['위쪽 이론 · 가이드 버튼', '이론 · 가이드 페이지는 헤더의 버튼으로 엽니다. 한 번 더 누르면 지판으로 돌아갑니다.'],
+      ['위쪽 BPM 숫자 버튼', 'PC의 BPM 버튼과 같은 독립 메트로놈입니다.'],
+      ['지판 아래 패널 선택', '지판 탭에서 지판 아래에 포지션 박스 · 오버레이 요약 · 분석 중 무엇을 붙여 볼지 고르거나, 모두 접어 지판에 집중할 수 있습니다.'],
+      ['2단 / 스크롤', '휴대폰에서는 2단(12+12)이 기본입니다. 실제 지판처럼 보고 싶으면 스크롤로 바꾸세요.'],
+      ['아래 정보 줄', '음을 누르면 화면 아래에 음이름 · 위치 · 도수가 표시되고, "위치" 버튼으로 그 자리로 이동합니다.']
+    ]
+  }
+];
+
+const GUIDE_SHORTCUTS = [
+  ['Space', '포지션 블럭 반복 재생 시작 / 정지. 버튼을 누른 직후에도 동작하며, 입력창이나 선택 메뉴에 커서가 있을 때는 무시됩니다.'],
+  ['Esc', '열려 있는 레이어 색상 팔레트를 닫습니다.'],
+  ['Tab · Enter', '키보드만으로 버튼을 옮겨 다니며 누를 수 있습니다. 지판 음도 "3번 줄 5프렛 C · b3"처럼 화면 낭독기가 읽을 수 있습니다.']
+];
+
+const GUIDE_SAVED_SETTINGS = {
+  saved: ['라이트 / 다크 테마', '지판 마감 (로즈우드 / 메이플)', '클릭 소리 켬 / 끔', '테크닉 완료 체크'],
+  notSaved: ['스케일 레이어', '튜닝', '포지션 박스 · 비트 · 방향', 'BPM']
+};
+
 function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, onApplyRoutine }) {
   const [section, setSection] = useState('quick-start');
+  const [manualPanel, setManualPanel] = useState('topbar');
   const [openFaqIdx, setOpenFaqIdx] = useState(0);
   const [glossaryCat, setGlossaryCat] = useState('all');
   const [glossaryQuery, setGlossaryQuery] = useState('');
@@ -2733,16 +2890,46 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
     },
     {
       q: '키보드 단축키가 있나요?',
-      a: '입력 창을 누르지 않은 상태에서 Space(스페이스바)를 누르면 현재 지정한 포지션 박스 블럭의 반복 재생을 바로 시작/정지할 수 있습니다.'
+      a: 'Space로 포지션 블럭 반복 재생을 시작/정지하고, Esc로 색상 팔레트를 닫습니다. 자세한 내용은 "단축키 & 저장되는 설정" 섹션을 보세요.'
+    },
+    {
+      q: '블럭 반복 재생을 눌러도 소리가 나지 않아요.',
+      a: '포지션 블럭에서 "전체"가 선택되어 있으면 재생할 범위가 없어 동작하지 않습니다. 5포지션이나 3NPS에서 박스를 하나 고르세요. 그래도 조용하면 상단 스피커 아이콘(음소거)과 기기 볼륨을 확인하세요. 아이폰은 무음 스위치가 켜져 있으면 웹 소리가 나지 않을 수 있습니다.'
+    },
+    {
+      q: 'Box 1, Box 2 같은 이름이 두 번씩 나와요.',
+      a: '같은 박스 모양이 12프렛(한 옥타브)마다 반복되기 때문입니다. 예를 들어 A 마이너 펜타의 Box 1은 5–8프렛과 17–20프렛에 있습니다. 버튼 옆의 프렛 범위로 구분하세요.'
+    },
+    {
+      q: '포지션 박스는 어떤 스케일을 기준으로 계산되나요?',
+      a: '스케일 오버레이의 첫 번째 레이어(L1)의 루트와 스케일이 기준입니다. 다른 스케일 기준 박스를 보고 싶으면 L1을 바꾸세요.'
+    },
+    {
+      q: '새로고침하면 스케일과 튜닝이 처음 상태로 돌아가요.',
+      a: '테마, 지판 마감, 클릭 소리, 테크닉 완료 체크만 브라우저에 저장됩니다. 레이어 · 튜닝 · 박스 · BPM은 새로고침하면 기본값(A 마이너 펜타 + A 도리안, 표준 튜닝)으로 돌아갑니다.'
+    },
+    {
+      q: '공통음과 차이음은 언제 쓰나요?',
+      a: '공통음은 두 스케일을 오갈 때 안전하게 머물 수 있는 음, 차이음은 각 스케일의 개성을 만드는 음입니다. 예를 들어 마이너 펜타 위에 도리안을 겹치고 차이음만 보면 도리안 특유의 B(2도)와 F#(6도) 위치만 남습니다.'
+    },
+    {
+      q: '2단 보기와 한 줄 보기 중 무엇이 좋나요?',
+      a: '2단은 24프렛 전체를 스크롤 없이 한눈에 볼 수 있어 스케일 모양을 외울 때 좋고, 한 줄은 실제 지판과 같은 방향이라 포지션 이동을 익힐 때 좋습니다. 지판 패널 오른쪽 위에서 언제든 바꿀 수 있습니다.'
+    },
+    {
+      q: '왼손잡이도 쓸 수 있나요?',
+      a: '튜닝 & 표시 옵션의 "왼손" 버튼을 누르면 지판이 좌우로 뒤집혀 왼손잡이 시점으로 보입니다.'
     }
   ];
 
   const GUIDE_ITEMS = [
-    { id: 'quick-start', label: '1. 빠른 시작 4단계', badge: 'STEP' },
-    { id: 'symbols', label: '2. 지판 기호 & 마커 범례', badge: '범례' },
-    { id: 'routines', label: '3. 목적별 추천 연습 루틴', badge: '4종' },
-    { id: 'glossary', label: '4. 핵심 용어 사전', badge: `${GLOSSARY_TERMS.length}개` },
-    { id: 'faq', label: '5. 자주 묻는 질문', badge: `${FAQS.length}개` },
+    { id: 'quick-start', label: '1. 빠른 시작 6단계', badge: 'STEP' },
+    { id: 'manual', label: '2. 화면별 사용법', badge: `${GUIDE_MANUAL.length}개 패널` },
+    { id: 'symbols', label: '3. 지판 기호 & 마커 범례', badge: '범례' },
+    { id: 'shortcuts', label: '4. 단축키 & 저장되는 설정', badge: 'KEY' },
+    { id: 'routines', label: '5. 목적별 추천 연습 루틴', badge: '4종' },
+    { id: 'glossary', label: '6. 핵심 용어 사전', badge: `${GLOSSARY_TERMS.length}개` },
+    { id: 'faq', label: '7. 자주 묻는 질문', badge: `${FAQS.length}개` },
     { id: 'all', label: '전체 가이드 보기', badge: 'ALL' }
   ];
 
@@ -2758,7 +2945,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
           <div>
             <h2 style={{ color: theme.text }} className="text-base font-bold tracking-tight">사용 가이드</h2>
             <p style={{ color: theme.textSub }} className="text-xs mt-0.5">
-              지판 표기 규칙부터 추천 연습 루틴, 용어 사전까지 필요한 항목을 빠르게 찾아보세요.
+              처음 시작하는 순서, 화면의 버튼별 사용법, 단축키, 연습 루틴, 용어 사전, 자주 묻는 질문을 모았습니다.
             </p>
           </div>
           <button
@@ -2779,13 +2966,18 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
           style={{ backgroundColor: theme.surface, borderColor: theme.border }}
           className="border rounded-xl p-5"
         >
-          <h3 style={{ color: theme.text }} className="text-sm font-bold mb-3">1. 빠른 시작 4단계</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <h3 style={{ color: theme.text }} className="text-sm font-bold">1. 빠른 시작 6단계</h3>
+          <p style={{ color: theme.textSub }} className="text-xs mt-1 mb-3 leading-relaxed">
+            처음이라면 이 순서대로 한 번 따라 해 보세요. 기본 화면은 A 마이너 펜타토닉과 A 도리안이 겹쳐진 상태로 시작합니다.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
-              ['01', '악기 · 지판 마감 선택', '상단에서 6현/4현/5현을 고르고, 로즈우드 또는 메이플 지판 마감과 라이트/다크 테마를 맞춥니다.'],
-              ['02', '스케일 레이어 오버레이', '레이어 추가 버튼으로 최대 4개의 스케일을 겹치고, 색상 팔레트를 눌러 원하는 색으로 구분합니다.'],
-              ['03', '포지션 박스 범위 지정', '5포지션(Box 1~5) 또는 3NPS 버튼을 누르거나, 시작~끝 프렛 슬라이더로 연습 구간을 좁힙니다.'],
-              ['04', '반복 재생 (Space)', '비트(4분/8분/3연/16분)와 방향을 고르고 재생 또는 Space 키를 누르면 정지할 때까지 반복됩니다.']
+              ['01', '악기 고르기', '상단에서 6현 기타 · 4현 베이스 · 5현 베이스 중 하나를 고릅니다. 다른 튜닝을 쓰면 "튜닝 & 표시 옵션"에서 프리셋(Drop D 등)을 고르거나 −1 / +1로 전체를 반음씩 옮깁니다.'],
+              ['02', '스케일 정하기', '"스케일 오버레이"의 L1에서 루트(예: A)와 스케일(예: 마이너 펜타토닉)을 고릅니다. 두 스케일을 비교하고 싶으면 "레이어 추가"를 누르거나 "추천 조합"을 한 번 누르세요.'],
+              ['03', '보는 방식 고르기', '음이름 · 도수 · 점 중 표시 방식을 고릅니다. 스케일 모양을 외울 땐 "도수", 레이어를 겹쳤을 땐 공통음 / 차이음으로 필요한 음만 남겨 보세요.'],
+              ['04', '연습할 위치(박스) 고르기', '"포지션 블럭"에서 5포지션 또는 3NPS를 누른 뒤 Box 버튼을 고릅니다. 박스 밖의 음은 흐려지고, 손이 머물 3~5프렛 범위만 진하게 남습니다.'],
+              ['05', '박자 맞춰 반복 재생', 'BPM(또는 TAP), 비트(4분 · 8분 · 3연 · 16분), 방향(상행 · 하행 · 왕복)을 정하고 "블럭 반복 재생"이나 Space를 누릅니다. 지금 울리는 음이 초록색으로 표시되니 따라 치세요.'],
+              ['06', '음 하나씩 확인하기', '지판의 음을 누르면 음이름 · 줄 · 프렛 · 도수가 위에 표시되고 같은 음의 다른 위치가 점선으로 보입니다. 소리로 확인하고 싶으면 "클릭 소리"를 켜세요.']
             ].map(([no, title, desc]) => (
               <div
                 key={no}
@@ -2801,12 +2993,109 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
         </section>
       )}
 
+      {showSection('manual') && (
+        <section
+          style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+          className="border rounded-xl p-5 space-y-3"
+        >
+          <div>
+            <h3 style={{ color: theme.text }} className="text-sm font-bold">2. 화면별 사용법</h3>
+            <p style={{ color: theme.textSub }} className="text-xs mt-1 leading-relaxed">
+              화면의 패널을 하나씩 골라 각 버튼이 무엇을 하는지 확인하세요.
+            </p>
+          </div>
+
+          {section !== 'all' && (
+            <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="패널 선택">
+              {GUIDE_MANUAL.map((panel) => {
+                const active = manualPanel === panel.id;
+                return (
+                  <button
+                    key={panel.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setManualPanel(panel.id)}
+                    style={{
+                      backgroundColor: active ? theme.activePillBg : theme.inset,
+                      color: active ? theme.activePillText : theme.textSub
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer whitespace-nowrap"
+                  >
+                    {panel.title}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {GUIDE_MANUAL.filter((panel) => section === 'all' || panel.id === manualPanel).map((panel) => (
+            <div
+              key={panel.id}
+              style={{ backgroundColor: theme.surfaceAlt, borderColor: theme.border }}
+              className="border rounded-xl p-4 space-y-3"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <h4 style={{ color: theme.text }} className="text-[14px] font-bold">{panel.title}</h4>
+                <span style={{ color: theme.textMuted }} className="text-[12px]">위치: {panel.where}</span>
+              </div>
+              <p style={{ color: theme.textSub }} className="text-xs leading-relaxed">{panel.summary}</p>
+              <dl style={{ borderColor: theme.border }} className="divide-y border-t">
+                {panel.items.map(([name, desc]) => (
+                  <div
+                    key={name}
+                    style={{ borderColor: theme.border }}
+                    className="py-2.5 grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-x-4 gap-y-1"
+                  >
+                    <dt style={{ color: theme.text }} className="text-[12.5px] font-bold">{name}</dt>
+                    <dd style={{ color: theme.textSub }} className="text-[12.5px] leading-relaxed">{desc}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+
+          {section !== 'all' && (
+            <div className="flex items-center justify-between gap-2">
+              {(() => {
+                const idx = GUIDE_MANUAL.findIndex((p) => p.id === manualPanel);
+                const prev = GUIDE_MANUAL[idx - 1];
+                const next = GUIDE_MANUAL[idx + 1];
+                return (
+                  <>
+                    <button
+                      type="button"
+                      disabled={!prev}
+                      onClick={() => prev && setManualPanel(prev.id)}
+                      style={{ borderColor: theme.border, color: prev ? theme.text : theme.textMuted }}
+                      className="px-3 py-1.5 rounded-lg border text-[12px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                    >
+                      ‹ {prev ? prev.title : '처음'}
+                    </button>
+                    <span style={{ color: theme.textMuted }} className="font-mono text-[12px]">{idx + 1} / {GUIDE_MANUAL.length}</span>
+                    <button
+                      type="button"
+                      disabled={!next}
+                      onClick={() => next && setManualPanel(next.id)}
+                      style={{ borderColor: theme.border, color: next ? theme.text : theme.textMuted }}
+                      className="px-3 py-1.5 rounded-lg border text-[12px] font-semibold cursor-pointer disabled:opacity-40 disabled:cursor-default"
+                    >
+                      {next ? next.title : '끝'} ›
+                    </button>
+                  </>
+                );
+              })()}
+            </div>
+          )}
+        </section>
+      )}
+
       {showSection('symbols') && (
         <section
           style={{ backgroundColor: theme.surface, borderColor: theme.border }}
           className="border rounded-xl p-5 space-y-3"
         >
-          <h3 style={{ color: theme.text }} className="text-sm font-bold">2. 지판 기호 &amp; 마커 읽는 법</h3>
+          <h3 style={{ color: theme.text }} className="text-sm font-bold">3. 지판 기호 &amp; 마커 읽는 법</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
             {[
               {
@@ -2886,12 +3175,52 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
         </section>
       )}
 
+      {showSection('shortcuts') && (
+        <section
+          style={{ backgroundColor: theme.surface, borderColor: theme.border }}
+          className="border rounded-xl p-5 space-y-4"
+        >
+          <h3 style={{ color: theme.text }} className="text-sm font-bold">4. 단축키 &amp; 저장되는 설정</h3>
+          <div style={{ borderColor: theme.border }} className="divide-y border-t border-b">
+            {GUIDE_SHORTCUTS.map(([key, desc]) => (
+              <div key={key} style={{ borderColor: theme.border }} className="py-2.5 flex items-start gap-3">
+                <kbd
+                  style={{ backgroundColor: theme.inset, borderColor: theme.borderStrong, color: theme.text }}
+                  className="shrink-0 min-w-[64px] text-center px-2 py-0.5 rounded-md border font-mono text-[12px] font-bold"
+                >
+                  {key}
+                </kbd>
+                <p style={{ color: theme.textSub }} className="text-[12.5px] leading-relaxed">{desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {[
+              { title: '브라우저에 저장됨 (다음 방문에도 유지)', list: GUIDE_SAVED_SETTINGS.saved, color: theme.play },
+              { title: '저장 안 됨 (새로고침하면 기본값)', list: GUIDE_SAVED_SETTINGS.notSaved, color: theme.textMuted }
+            ].map((box) => (
+              <div key={box.title} style={{ backgroundColor: theme.surfaceAlt, borderColor: theme.border }} className="border rounded-lg p-3 space-y-1.5">
+                <div style={{ color: theme.text }} className="text-[12.5px] font-bold">{box.title}</div>
+                <ul className="space-y-1">
+                  {box.list.map((item) => (
+                    <li key={item} style={{ color: theme.textSub }} className="text-[12.5px] flex items-center gap-2">
+                      <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: box.color }} />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
       {showSection('routines') && (
         <section
           style={{ backgroundColor: theme.surface, borderColor: theme.border }}
           className="border rounded-xl p-5 space-y-3"
         >
-          <h3 style={{ color: theme.text }} className="text-sm font-bold">3. 목적별 추천 연습 루틴</h3>
+          <h3 style={{ color: theme.text }} className="text-sm font-bold">5. 목적별 추천 연습 루틴</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {PRACTICE_ROUTINES.map((r) => (
               <div
@@ -2925,7 +3254,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
           className="border rounded-xl p-5 space-y-3"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <h3 style={{ color: theme.text }} className="text-sm font-bold">4. 핵심 용어 사전</h3>
+            <h3 style={{ color: theme.text }} className="text-sm font-bold">6. 핵심 용어 사전</h3>
             {onGoToTheory && (
               <button
                 type="button"
@@ -2993,7 +3322,7 @@ function WorkspaceGuidePage({ theme, woodFinish, onGoToWorkspace, onGoToTheory, 
           style={{ backgroundColor: theme.surface, borderColor: theme.border }}
           className="border rounded-xl p-5 space-y-2.5"
         >
-          <h3 style={{ color: theme.text }} className="text-sm font-bold">5. 자주 묻는 질문</h3>
+          <h3 style={{ color: theme.text }} className="text-sm font-bold">7. 자주 묻는 질문</h3>
           <div style={{ borderColor: theme.border }} className="divide-y border-t border-b">
             {FAQS.map((faq, idx) => {
               const isOpen = openFaqIdx === idx;
