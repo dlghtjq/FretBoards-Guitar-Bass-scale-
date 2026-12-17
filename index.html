@@ -6,9 +6,16 @@
 
   <title>FretBoards</title>
   <link rel="canonical" href="https://dlghtjq.github.io/FretBoards-Guitar-Bass-scale-/" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C0502D'/%3E%3Crect x='14' y='18' width='36' height='28' rx='4' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M14 27h36M14 37h36M26 18v28M38 18v28' stroke='white' stroke-width='3'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/png" href="favicon-64.png" />
   <meta name="description" content="24프렛 기타 &amp; 베이스 스케일 오버레이, 튜닝, 포지션 박스 연습 워크스페이스" />
   <meta name="theme-color" content="#F4F1EB" />
+  <!-- 앱(PWA) 설치 정보 -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="FretBoards" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 
   <!-- 카카오톡 / SNS 링크 미리보기 (Open Graph) -->
   <meta property="og:type" content="website" />
@@ -103,6 +110,14 @@
   <noscript><div style="padding:24px;text-align:center">FretBoards는 JavaScript가 필요합니다.</div></noscript>
 
   <!-- 앱 본체: app.jsx를 미리 컴파일한 파일 (브라우저에서 Babel 변환 없이 바로 실행) -->
-  <script src="app.js?v=20261217-4"></script>
+  <script src="app.js?v=20261217-5"></script>
+  <!-- 오프라인 실행용 서비스 워커 등록 -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>
