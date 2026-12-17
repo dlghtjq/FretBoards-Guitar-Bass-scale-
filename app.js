@@ -1139,15 +1139,7 @@ function computeStandardPositionBoxes(primaryLayer, stringMidi, formatMode) {
       name: 'Pos 7',
       offsets: [10, 14]
     }];
-    return rawOffsets.map(item => {
-      const range = normalizeBoxRange(rootFret + item.offsets[0], rootFret + item.offsets[1]);
-      return {
-        id: item.id,
-        name: item.name,
-        start: range.start,
-        end: range.end
-      };
-    });
+    return expandBoxesAcrossNeck(rawOffsets, rootFret);
   }
   const boxDefs = isMajorFamily ? [{
     id: 'box-1',
@@ -1190,32 +1182,30 @@ function computeStandardPositionBoxes(primaryLayer, stringMidi, formatMode) {
     name: 'Box 5',
     offsets: [9, 12]
   }];
-  const boxes = boxDefs.map(item => {
-    const range = normalizeBoxRange(rootFret + item.offsets[0], rootFret + item.offsets[1]);
-    return {
-      id: item.id,
-      name: item.name,
-      start: range.start,
-      end: range.end
-    };
+  return expandBoxesAcrossNeck(boxDefs, rootFret);
+}
+
+// 같은 박스 모양은 12프렛마다 반복되므로, 1~24프렛(개방현 포함) 안에 온전히 들어가는 모든 옥타브 위치를 만든다.
+// 시작이 0프렛(개방현)이면 start=1 + includesOpen 으로 저장 (블럭 재생·강조에서 개방현이 함께 포함됨).
+function expandBoxesAcrossNeck(defs, rootFret) {
+  const out = [];
+  defs.forEach(item => {
+    for (let oct = -2; oct <= 2; oct++) {
+      const s = rootFret + item.offsets[0] + oct * 12;
+      const e = rootFret + item.offsets[1] + oct * 12;
+      if (s < 0 || e > 24 || e < 1) continue;
+      out.push({
+        id: `${item.id}@${s}`,
+        name: item.name,
+        start: Math.max(1, s),
+        end: e,
+        includesOpen: s === 0
+      });
+    }
   });
-  const box1 = boxes[0];
-  if (box1 && box1.end + 12 <= 24) {
-    boxes.push({
-      id: 'box-1-oct',
-      name: 'Box 1+',
-      start: box1.start + 12,
-      end: box1.end + 12
-    });
-  } else if (rootFret === 0) {
-    boxes.unshift({
-      id: 'box-open',
-      name: '개방 Box',
-      start: 1,
-      end: 3
-    });
-  }
-  return boxes;
+  out.sort((a, b) => a.start - b.start || a.end - b.end);
+  // 같은 범위가 겹치면 하나만 남김
+  return out.filter((b, i) => i === 0 || !(b.start === out[i - 1].start && b.end === out[i - 1].end));
 }
 function detectIsMobileDevice() {
   if (typeof window === 'undefined') return false;
@@ -5107,7 +5097,7 @@ function GuitarScaleWorkspaceApp() {
       className: "shrink-0 px-2 py-1 rounded-md border text-[12px] font-semibold cursor-pointer flex items-center gap-1"
     }, /*#__PURE__*/React.createElement("span", null, box.name), /*#__PURE__*/React.createElement("span", {
       className: "font-mono text-[11px] opacity-80"
-    }, box.start, "\u2013", box.end));
+    }, box.includesOpen ? 'N' : box.start, "\u2013", box.end));
   })), /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: () => setShowCustomRange(v => !v),
