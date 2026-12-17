@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>FretBoards (dev)</title>
+  <meta name="robots" content="noindex" />
+  <link rel="canonical" href="https://dlghtjq.github.io/FretBoards-Guitar-Bass-scale-/" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23C0502D'/%3E%3Crect x='14' y='18' width='36' height='28' rx='4' fill='none' stroke='white' stroke-width='4'/%3E%3Cpath d='M14 27h36M14 37h36M26 18v28M38 18v28' stroke='white' stroke-width='3'/%3E%3C/svg%3E" />
+  <meta name="description" content="24프렛 기타 &amp; 베이스 스케일 오버레이, 튜닝, 포지션 박스 연습 워크스페이스" />
+  <meta name="theme-color" content="#F4F1EB" />
+
+  <!-- 카카오톡 / SNS 링크 미리보기 (Open Graph) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="FretBoards" />
+  <meta property="og:title" content="FretBoards" />
+  <meta property="og:description" content="24프렛 기타 · 베이스 스케일 오버레이 &amp; 포지션 연습" />
+  <meta property="og:locale" content="ko_KR" />
+  <meta property="og:image" content="https://dlghtjq.github.io/FretBoards-Guitar-Bass-scale-/og-image.png" />
+  <meta property="og:image:alt" content="FretBoards - 24프렛 기타·베이스 스케일 오버레이" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://dlghtjq.github.io/FretBoards-Guitar-Bass-scale-/" />
+
+  <!-- X(트위터) · 디스코드 등 큰 썸네일 카드 -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="FretBoards" />
+  <meta name="twitter:description" content="24프렛 기타 · 베이스 스케일 오버레이 &amp; 포지션 연습" />
+  <meta name="twitter:image" content="https://dlghtjq.github.io/FretBoards-Guitar-Bass-scale-/og-image.png" />
+  <!-- ===================================================================== -->
+
+  <!-- 웹폰트: Inter (900 굵기 포함) & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN 및 폰트 설정 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Apple SD Gothic Neo', 'Malgun Gothic', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- 개발용: app.jsx를 브라우저에서 바로 변환해 실행 (로컬 서버나 GitHub Pages에서 열기) -->
+  <script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+
+  <!-- 기본 레이아웃 및 스크롤 안정화 스타일 -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #F4F1EB;
+      color: #1E1B18;
+      overflow-x: clip;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+    /* 모바일 터치 반응성 개선 */
+    button, select, input {
+      touch-action: manipulation;
+    }
+    /* 얇고 단정한 가로 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.04);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(120, 113, 105, 0.35);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(120, 113, 105, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <!-- React 앱 마운트 영역 (로딩 중 안내 화면 포함) -->
+  <div id="root">
+    <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F4F1EB;color:#1E1B18;">
+      <div style="text-align:center;">
+        <div style="font-size:20px;font-weight:900;letter-spacing:-0.02em;margin-bottom:6px;">FretBoards</div>
+        <div style="font-size:12px;color:#867E74;">워크스페이스를 불러오는 중...</div>
+      </div>
+    </div>
+  </div>
+
+  <noscript><div style="padding:24px;text-align:center">FretBoards는 JavaScript가 필요합니다.</div></noscript>
+
+  <!-- 앱 본체: app.jsx를 미리 컴파일한 파일 (브라우저에서 Babel 변환 없이 바로 실행) -->
+  <script type="text/babel" data-presets="react" src="app.jsx"></script>
+</body>
+</html>
